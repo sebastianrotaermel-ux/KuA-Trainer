@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KuA Lerntrainer – Kraft- und Antriebsmaschinen</title>
+<style>
+:root{
+  --bg:#0f1420; --card:#1a2233; --card2:#212c44; --line:#2e3a55;
+  --txt:#e8edf7; --mut:#93a1bd; --acc:#4f8ef7; --ok:#34c98e; --bad:#f06262; --warn:#f0b429;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:16px/1.55 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:rgba(15,20,32,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header h1{font-size:19px;font-weight:700}
+header h1 span{color:var(--acc)}
+nav{display:flex;gap:8px;margin-left:auto}
+nav button{background:transparent;border:1px solid var(--line);color:var(--mut);padding:8px 18px;border-radius:99px;cursor:pointer;font-size:14px;font-weight:600;transition:.15s}
+nav button:hover{color:var(--txt);border-color:var(--acc)}
+nav button.act{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:880px;margin:0 auto;padding:24px 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--mut);padding:6px 14px;border-radius:99px;cursor:pointer;font-size:13px;font-weight:600}
+.chip.act{background:var(--card2);border-color:var(--acc);color:var(--acc)}
+.qmeta{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--acc);background:rgba(79,142,247,.12);padding:4px 10px;border-radius:6px}
+.tag.t2{color:var(--warn);background:rgba(240,180,41,.12)}
+.qtext{font-size:18px;font-weight:600;margin-bottom:16px;white-space:pre-line}
+.svgbox{background:#10182a;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 18px;text-align:center;overflow-x:auto}
+.svgbox svg{max-width:100%;height:auto}
+.opt{display:flex;gap:12px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:.12s}
+.opt:hover{border-color:var(--acc)}
+.opt input{margin-top:4px;accent-color:var(--acc);transform:scale(1.15)}
+.opt.right{border-color:var(--ok);background:rgba(52,201,142,.1)}
+.opt.wrong{border-color:var(--bad);background:rgba(240,98,98,.1)}
+.opt.missed{border-color:var(--warn)}
+input[type=text],input[type=number],select{background:#10182a;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 14px;font-size:16px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+.matchrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin-bottom:8px}
+.matchrow .lhs{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 26px;font-size:15px;font-weight:700;cursor:pointer;margin-top:14px}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+.btn:disabled{opacity:.45;cursor:default}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.fb{border-radius:12px;padding:16px 18px;margin-top:16px;font-size:15px}
+.fb.ok{background:rgba(52,201,142,.12);border:1px solid var(--ok)}
+.fb.bad{background:rgba(240,98,98,.12);border:1px solid var(--bad)}
+.fb h4{margin-bottom:6px;font-size:15px}
+.fb .ex{color:var(--txt);margin-top:8px;white-space:pre-line}
+.fb .model{margin-top:8px;color:var(--mut)}
+.prog{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:6px 0 20px}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:.3s}
+.scorebig{font-size:52px;font-weight:800;text-align:center;margin:10px 0}
+.center{text-align:center}
+.muted{color:var(--mut);font-size:14px}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.statbox{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+.statbox b{display:block;font-size:26px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar .lbl{width:190px;font-size:13px;color:var(--mut);flex-shrink:0}
+.bar .tr{flex:1;height:14px;background:var(--card2);border-radius:99px;overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:99px}
+.bar .pct{width:88px;font-size:13px;text-align:right;color:var(--mut)}
+.hist{display:flex;gap:6px;align-items:flex-end;height:120px;margin:14px 0}
+.hist .hb{flex:1;max-width:46px;background:var(--acc);border-radius:6px 6px 0 0;position:relative;min-height:4px}
+.hist .hb span{position:absolute;top:-22px;left:0;right:0;text-align:center;font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600}
+.pill{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.g{background:rgba(52,201,142,.15);color:var(--ok)}
+.pill.y{background:rgba(240,180,41,.15);color:var(--warn)}
+.pill.r{background:rgba(240,98,98,.15);color:var(--bad)}
+@media(max-width:620px){.matchrow{grid-template-columns:1fr}.bar .lbl{width:120px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚙️ KuA <span>Lerntrainer</span></h1>
+  <nav>
+    <button id="nav-learn" class="act" onclick="go('learn')">Lernen</button>
+    <button id="nav-test" onclick="go('test')">Test (10 Fragen)</button>
+    <button id="nav-stats" onclick="go('stats')">Statistik</button>
+  </nav>
+</header>
+<main id="app"></main>
+<script>
+"use strict";
+/* ============================ FRAGENKATALOG ============================ */
+const QUESTIONS = [
+/* ---------- ENERGIE ---------- */
+{id:"e1",cat:"Energie & Strommarkt",type:"mc",
+ q:"Wie kommt der Strompreis an der Strombörse zustande?",
+ opts:["Das letzte zur Deckung der Nachfrage benötigte Kraftwerk (höchste Grenzkosten) bestimmt den Markt-Clearing-Preis für alle.",
+ "Jedes Kraftwerk erhält genau seine individuellen Erzeugungskosten plus feste Marge.",
+ "Der Staat legt den Börsenpreis täglich anhand der CO₂-Emissionen fest.",
+ "Der Preis ergibt sich aus dem Durchschnitt aller Gebote."],a:0,
+ svg:'<svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="13"><rect x="60" y="180" width="100" height="40" fill="#34c98e"/><rect x="160" y="160" width="90" height="60" fill="#4f8ef7"/><rect x="250" y="120" width="110" height="100" fill="#f0b429"/><rect x="360" y="70" width="100" height="150" fill="#f06262"/><line x1="330" y1="40" x2="330" y2="225" stroke="#e8edf7" stroke-dasharray="5,4" stroke-width="2"/><text x="330" y="30" fill="#e8edf7" text-anchor="middle">Nachfrage</text><line x1="55" y1="120" x2="330" y2="120" stroke="#f0b429" stroke-dasharray="3,3"/><text x="50" y="124" fill="#f0b429" text-anchor="end">Preis</text><text x="110" y="240" fill="#93a1bd" text-anchor="middle">Wind/PV</text><text x="205" y="240" fill="#93a1bd" text-anchor="middle">Kern/Wasser</text><text x="305" y="240" fill="#93a1bd" text-anchor="middle">Kohle</text><text x="410" y="240" fill="#93a1bd" text-anchor="middle">Gas/Öl</text><text x="500" y="200" fill="#93a1bd">Grenzkosten →</text><line x1="60" y1="225" x2="480" y2="225" stroke="#2e3a55" stroke-width="2"/></svg>',
+ expl:"An der Börse werden Kraftwerke nach steigenden Grenzkosten sortiert (Merit-Order) und der Reihe nach zugeschaltet, bis die Nachfrage gedeckt ist. Das letzte (teuerste) noch benötigte Kraftwerk setzt den einheitlichen Markt-Clearing-Preis – alle eingesetzten Kraftwerke erhalten diesen Preis."},
+{id:"e2",cat:"Energie & Strommarkt",type:"text",
+ q:"Was ist eine Merit-Order?",
+ model:"Die Einsatzreihenfolge der Kraftwerke, sortiert nach steigenden Grenzkosten: zuerst Wind/Solar/Laufwasser, dann Kernenergie, dann Kohle, zuletzt Gas/Öl.",
+ accept:[["grenzkosten","kosten","variabl"],["reihenfolge","sortiert","geordnet","einsatz","kurve","aufsteigend","steigend"]],min:2,
+ expl:"Die Merit-Order ordnet alle Kraftwerke nach ihren variablen Kosten je zusätzlicher kWh. Zur Deckung der Nachfrage werden der Reihe nach die günstigsten Angebote zugeschaltet. Weht viel Wind, rutschen teure Gasblöcke aus der Merit-Order heraus und der Preis sinkt (Merit-Order-Effekt der Erneuerbaren)."},
+{id:"e3",cat:"Energie & Strommarkt",type:"mc",
+ q:"Ab wann sprechen wir bei der Stromerzeugung von Grundlastfähigkeit?",
+ opts:["Wenn ein Kraftwerk kontinuierlich, planbar und rund um die Uhr (24/7) konstante Leistung liefern kann.",
+ "Wenn ein Kraftwerk mindestens 1 GW installierte Leistung hat.",
+ "Wenn ein Kraftwerk innerhalb von 5 Minuten anfahren kann.",
+ "Wenn ein Kraftwerk ausschließlich erneuerbare Energie nutzt."],a:0,
+ expl:"Grundlastfähig ist ein Kraftwerk, das dauerhaft und verlässlich konstante Leistung bereitstellt. Offshore-Windkraftanlagen gelten mit Kapazitätsfaktoren von 40–55 % (3.500–4.500 Volllaststunden/Jahr) als nahezu grundlastfähig, Onshore-Anlagen (23–44 %) dagegen nicht – ihre Ausbeute schwankt witterungs- und standortbedingt stark."},
+{id:"e4",cat:"Energie & Strommarkt",type:"multi",
+ q:"Welche Bedingungen müssen eintreten, damit negative Strompreise entstehen können? (mehrere richtig)",
+ opts:["Sehr hohe Einspeisung aus Wind und PV (Überangebot)",
+ "Niedrige Stromnachfrage (z. B. Feiertage, Nacht)",
+ "Unflexible konventionelle Kraftwerke, die ein Abschalten teurer käme als weiterzulaufen",
+ "Besonders hohe Gaspreise",
+ "Ausfall großer Übertragungsleitungen ins Ausland erhöht immer den Preis"],a:[0,1,2],
+ expl:"Negative Preise entstehen bei Überangebot: viel EE-Einspeisung trifft auf geringe Nachfrage, während unflexible Kraftwerke (Kernkraft, Braunkohle, KWK mit Wärmeliefervertrag) weiterlaufen, weil kurzes Abschalten/Anfahren teurer wäre. Erzeuger zahlen dann fürs Einspeisen – auch ein Grund, warum Stromspeicher wirtschaftlich interessant sind."},
+{id:"e5",cat:"Energie & Strommarkt",type:"text",
+ q:"Was ist ein Baseload-Preis?",
+ model:"Der Marktpreis für eine standardisierte 24/7-Bandlieferung von Strom (konstante Leistung rund um die Uhr), bestimmt durch Merit-Order, Angebot/Nachfrage, CO₂- und Brennstoffpreise. Größenordnung: ca. 6 ct/kWh.",
+ accept:[["band","24","rund um die uhr","konstant","durchgehend"],["preis","markt","lieferung"]],min:2,
+ expl:"Der Baseload-Preis ist der Marktpreis für ein standardisiertes Lieferprodukt: konstante Bandlieferung über 24 h an 7 Tagen. Er liegt bei rund 6 ct/kWh. Liegt der erwartete Baseload-Preis über den Stromgestehungskosten (LCOE) einer Technologie, ist deren Neubau wirtschaftlich attraktiv."},
+{id:"e6",cat:"Energie & Strommarkt",type:"mc",
+ q:"Was sind Stromgestehungskosten (LCOE)?",
+ opts:["Die langfristigen Durchschnittskosten der Stromerzeugung je kWh einer Anlage – inkl. Bau, Finanzierung, Betrieb, Wartung, Brennstoff, Rückbau und Entsorgung über die Lebensdauer.",
+ "Nur die Brennstoffkosten je erzeugter kWh.",
+ "Der Börsenpreis abzüglich Netzentgelte.",
+ "Die Kosten für den Netzausbau je kWh."],a:0,
+ expl:"LCOE (Levelized Cost of Electricity) umfassen alle Kosten über die gesamte Lebensdauer der Anlage: Capex (Bau, Finanzierung), Opex (Betrieb, Wartung), Brennstoffe sowie Rückbau und Entsorgung – umgelegt auf die erzeugten kWh. Beim Endkunden kommen darauf noch Netzentgelte sowie Steuern und Abgaben (jeweils grob ein Drittel des Endpreises)."},
+{id:"e7",cat:"Energie & Strommarkt",type:"mc",
+ q:"In welcher Reihenfolge werden Kraftwerke in der Merit-Order zugeschaltet (von zuerst nach zuletzt)?",
+ opts:["Wind/Solar/Laufwasser → Kernenergie → Kohle → Gas/Öl",
+ "Gas/Öl → Kohle → Kernenergie → Wind/Solar",
+ "Kohle → Gas → Wind → Kernenergie",
+ "Kernenergie → Gas → Kohle → Wind/Solar"],a:0,
+ expl:"Sortierung nach Grenzkosten: Wind, PV und Laufwasser haben Brennstoffkosten von 0 und keinen CO₂-Preis. Es folgen bestehende Kernkraftwerke, dann Braun-/Steinkohle (Brennstoff billig, aber CO₂-Kosten) und zuletzt Gas- und Ölkraftwerke mit den höchsten Grenzkosten."},
+/* ---------- KOLBENTRIEB ---------- */
+{id:"k1",cat:"Kolbentrieb",type:"multi",
+ q:"Aus welchen Hauptteilen besteht ein Kolbentrieb? (mehrere richtig)",
+ opts:["Kolben (mit Kolbenringen)","Pleuelstange","Kurbelwelle","Zylinder / Gestell","Turbinenlaufrad","Leitapparat"],a:[0,1,2,3],
+ svg:'<svg viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12"><rect x="115" y="20" width="90" height="120" fill="none" stroke="#93a1bd" stroke-width="2"/><rect x="125" y="40" width="70" height="46" rx="4" fill="#4f8ef7"/><line x1="127" y1="50" x2="193" y2="50" stroke="#10182a" stroke-width="3"/><line x1="127" y1="58" x2="193" y2="58" stroke="#10182a" stroke-width="3"/><circle cx="160" cy="76" r="5" fill="#e8edf7"/><line x1="160" y1="76" x2="190" y2="200" stroke="#f0b429" stroke-width="9" stroke-linecap="round"/><circle cx="160" cy="230" r="42" fill="none" stroke="#34c98e" stroke-width="2" stroke-dasharray="4,4"/><circle cx="160" cy="230" r="7" fill="#34c98e"/><circle cx="190" cy="200" r="7" fill="#f06262"/><line x1="160" y1="230" x2="190" y2="200" stroke="#34c98e" stroke-width="6"/><text x="215" y="65" fill="#4f8ef7">Kolben</text><text x="215" y="140" fill="#f0b429">Pleuel</text><text x="60" y="280" fill="#34c98e">Kurbelwelle</text><text x="20" y="40" fill="#93a1bd">Zylinder</text></svg>',
+ expl:"Der Kolbentrieb setzt die lineare Kolbenbewegung in Rotation um. Hauptteile: Kolben (Schieber), Pleuelstange (Koppel), Kurbelwelle (Kurbel) und Zylinder/Gestell. Dazu kommen die Lager, die Kolbenbolzensicherung (Sicherungsringe) und die Dichtringe (Kolbenringe)."},
+{id:"k2",cat:"Kolbentrieb",type:"mc",
+ q:"Nennen Sie die 3 Lager eines Kolbentriebs.",
+ opts:["Kurbelwellenhauptlager, Pleuellager (großes Pleuelauge), Kolbenbolzenlager (kleines Pleuelauge)",
+ "Axiallager, Radiallager, Magnetlager",
+ "Nockenwellenlager, Ventillager, Kipphebellager",
+ "Hauptlager, Stützlager, Ausgleichslager"],a:0,
+ expl:"Die drei Lager: 1) Hauptlager der Kurbelwelle im Motorblock, 2) Pleuellager am Kurbelzapfen (großes Pleuelauge), 3) Kolbenbolzenlager im kleinen Pleuelauge. Alle sind üblicherweise als hydrodynamische Gleitlager ausgeführt."},
+{id:"k3",cat:"Kolbentrieb",type:"match",
+ q:"Ordnen Sie den Bauteilen des Kolbentriebs ihre Bewegungsform zu:",
+ pairs:[["Kolben","Translation (oszillierend)"],["Kurbelwelle","Rotation"],["Pleuelstange","gemischte Bewegung"]],
+ expl:"Der Kolben bewegt sich rein translatorisch (oszillierend zwischen OT und UT), die Kurbelwelle rotiert, und die Pleuelstange führt eine gemischte Bewegung aus: das kleine Auge oszilliert mit dem Kolben, das große Auge rotiert mit dem Kurbelzapfen."},
+{id:"k4",cat:"Kolbentrieb",type:"text",
+ q:"Was wird mit den beiden Abkürzungen OT und UT beim Kolbentrieb beschrieben?",
+ model:"OT = oberer Totpunkt, UT = unterer Totpunkt. Die Umkehrpunkte des Kolbens, an denen seine Geschwindigkeit Null ist. Der Abstand OT–UT ist der Hub.",
+ accept:[["oberer totpunkt","oberen totpunkt","obere totpunkt"],["unterer totpunkt","unteren totpunkt","untere totpunkt"]],min:2,
+ svg:'<svg viewBox="0 0 340 240" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="13"><rect x="70" y="20" width="80" height="180" fill="none" stroke="#93a1bd" stroke-width="2"/><rect x="78" y="36" width="64" height="36" rx="4" fill="#4f8ef7" opacity="0.9"/><rect x="78" y="140" width="64" height="36" rx="4" fill="#4f8ef7" opacity="0.35"/><line x1="160" y1="36" x2="250" y2="36" stroke="#34c98e" stroke-dasharray="4,3"/><line x1="160" y1="140" x2="250" y2="140" stroke="#f06262" stroke-dasharray="4,3"/><text x="258" y="41" fill="#34c98e">OT</text><text x="258" y="145" fill="#f06262">UT</text><line x1="230" y1="36" x2="230" y2="140" stroke="#f0b429" stroke-width="2" marker-end="url(#a)"/><text x="200" y="95" fill="#f0b429" text-anchor="end">Hub s</text></svg>',
+ expl:"OT (oberer Totpunkt) und UT (unterer Totpunkt) sind die beiden Umkehrpunkte der Kolbenbewegung. In den Totpunkten ist die Kolbengeschwindigkeit Null (die Beschleunigung dagegen maximal). Der Weg zwischen OT und UT ist der Hub s = 2r (r = Kurbelradius)."},
+{id:"k5",cat:"Kolbentrieb",type:"mc",
+ q:"Aus welchen Teilen setzt sich das Gesamtvolumen in einem Zylinder zusammen?",
+ opts:["Hubvolumen Vh + Verdichtungsraum (Kompressionsvolumen) Vc",
+ "Ansaugvolumen + Abgasvolumen",
+ "Brennraumvolumen + Kurbelgehäusevolumen",
+ "Ventilvolumen + Kolbenvolumen"],a:0,
+ expl:"Gesamtvolumen = Hubvolumen Vh (zwischen OT und UT überstrichener Raum) + Verdichtungsraum Vc (Restvolumen bei Kolbenstellung OT). Daraus folgt das Verdichtungsverhältnis ε = (Vh + Vc)/Vc = Vh/Vc + 1. Beispiel: Vh = 470 cm³, Vc = 58 cm³ → ε ≈ 9,1 : 1."},
+{id:"k6",cat:"Kolbentrieb",type:"text",
+ q:"Wann verwendet man einen Kreuzkopf – und was soll er verhindern?",
+ model:"Bei großen, langsam laufenden Motoren (z. B. Schiffsdiesel) und Kolbenverdichtern. Er nimmt die Seitenkräfte (Normalkräfte) aus der Pleuelschrägstellung auf und verhindert, dass der Kolben gegen die Zylinderwand gedrückt wird.",
+ accept:[["seitenkraft","seitenkraefte","normalkraft","querkraft","zylinderwand","seitlich"],["gross","schiff","langsam","verdichter","grossmotor"]],min:1,
+ expl:"Der Kreuzkopf ist ein Gleitstück zwischen Kolbenstange und Pleuel bei großen, langsam laufenden Maschinen (Schiffsdiesel, Dampfmaschinen, Kolbenverdichter). Er leitet die Seitenkräfte aus der Pleuelschrägstellung in eigene Gleitbahnen, sodass der Kolben nur axial geführt wird – das verhindert Kippen und einseitigen Verschleiß von Kolben und Zylinderwand."},
+{id:"k7",cat:"Kolbentrieb",type:"mc",
+ q:"Welche Lagertypen werden meistens im Kolbentrieb verwendet?",
+ opts:["Gleitlager – hydrodynamisch geschmiert",
+ "Gleitlager – hydrostatisch geschmiert",
+ "Wälzlager mit Zylinderrollen",
+ "Wälzlager mit Kugeln"],a:0,
+ expl:"Im Kolbentrieb dominieren hydrodynamische Gleitlager: Der tragende Ölfilm baut sich durch die Drehbewegung selbst auf (keine externe Druckölversorgung zum Tragen nötig wie beim hydrostatischen Lager). Lagerwerkstoff: Weißmetall auf Zinn- oder Bleigrundlage; niedrige Flächenpressung und ausreichend Öl zur Kühlung sind wichtig."},
+{id:"k8",cat:"Kolbentrieb",type:"multi",
+ q:"Warum werden hydrodynamische Gleitlager im Kolbentrieb bevorzugt? (mehrere richtig)",
+ opts:["Der Ölfilm dämpft die stoßartigen Belastungen aus der Verbrennung",
+ "Hohe Tragfähigkeit bei kompakter Bauweise",
+ "Geteilte Ausführung möglich → einfache Montage auf der Kurbelwelle",
+ "Sie benötigen überhaupt kein Öl",
+ "Sie funktionieren auch im Stillstand verschleißfrei"],a:[0,1,2],
+ expl:"Gleitlager tragen über einen hydrodynamischen Ölfilm: Er dämpft Druckstöße der Zündungen, erlaubt hohe Flächenlasten und ist unempfindlich gegen Stöße. Lagerschalen sind geteilt und damit auf Kurbel- und Pleuelzapfen montierbar. Nachteil: Beim Start (Mischreibung) und bei Ölmangel verschleißen sie – Öl ist zwingend nötig."},
+{id:"k9",cat:"Kolbentrieb",type:"mc",
+ q:"Welches Teil eines Verbrennungsmotors befindet sich oberhalb des Motorblocks?",
+ opts:["Der Zylinderkopf (mit Zylinderkopfdichtung dazwischen)","Die Ölwanne","Die Kurbelwelle","Das Schwungrad"],a:0,
+ expl:"Aufbau von oben nach unten: Ventildeckel → Zylinderkopf → Zylinderkopfdichtung → Motorblock → Ölwanne. Der Zylinderkopf enthält Brennraumdach, Ventile, ggf. Nockenwelle(n) und Zünd-/Einspritzkomponenten."},
+{id:"k10",cat:"Kolbentrieb",type:"mc",
+ q:"Welche Möglichkeiten gibt es zur konstruktiven Anordnung der Nockenwelle?",
+ opts:["Untenliegend im Motorblock (OHV, mit Stößelstangen und Kipphebeln) oder obenliegend im Zylinderkopf (OHC/DOHC)",
+ "Nur direkt auf der Kurbelwelle",
+ "Im Getriebe oder am Schwungrad",
+ "In der Ölwanne"],a:0,
+ expl:"Die Nockenwelle kann unten im Motorblock liegen (OHV – die Ventilbetätigung erfolgt über Stößelstangen und Kipphebel) oder oben im Zylinderkopf (OHC = eine, DOHC = zwei obenliegende Nockenwellen, Betätigung direkt über Tassenstößel oder Schlepphebel). Angetrieben wird sie von der Kurbelwelle über Steuerkette, Zahnriemen oder Zahnräder."},
+{id:"k11",cat:"Kolbentrieb",type:"text",
+ q:"Was ist ein Kipphebel – und wozu nimmt man eine Stößelstange?",
+ model:"Der Kipphebel ist ein Hebel im Zylinderkopf, der die Bewegung umlenkt und das Ventil öffnet. Die Stößelstange überträgt bei untenliegender Nockenwelle (OHV) die Nockenbewegung vom Block nach oben zum Kipphebel.",
+ accept:[["ventil"],["unten","ueberträgt","uebertraegt","nocken","umlenk","hebel"]],min:2,
+ expl:"Bei untenliegender Nockenwelle (OHV) drückt der Nocken über einen Stößel die Stößelstange nach oben; diese betätigt den Kipphebel im Zylinderkopf, der die Bewegung umlenkt und das Ventil gegen die Ventilfeder öffnet. Bei obenliegenden Nockenwellen entfallen Stößelstangen – weniger bewegte Masse, höhere Drehzahlen möglich."},
+{id:"k12",cat:"Kolbentrieb",type:"mc",
+ q:"Wie viele Ventile hat üblicherweise ein Zylinder?",
+ opts:["2 bis 4 (mindestens 1 Einlass- und 1 Auslassventil, modern meist 4)","Immer genau 1","Immer 6","8 oder mehr"],a:0,
+ expl:"Jeder Zylinder braucht mindestens ein Einlass- und ein Auslassventil (= 2). Moderne Motoren nutzen meist 4 Ventile pro Zylinder (2 Einlass, 2 Auslass) für besseren Ladungswechsel; auch 3 oder 5 kommen vor."},
+{id:"k13",cat:"Kolbentrieb",type:"mc",
+ q:"Was beschreiben die Bezeichnungen „V4“ und „16V“?",
+ opts:["V4 = 4 Zylinder in V-Anordnung; 16V = Motor mit insgesamt 16 Ventilen",
+ "V4 = 4 Vergaser; 16V = 16 Volt Bordspannung",
+ "Beides Angaben zur Verdichtung",
+ "V4 = Viertakt; 16V = 16 Zylinder"],a:0,
+ expl:"„V4“ beschreibt die Zylinderanordnung: 4 Zylinder in V-Form (zwei Zylinderbänke). „16V“ gibt die Gesamtzahl der Ventile an – z. B. ein 4-Zylinder mit 4 Ventilen pro Zylinder. Vorteil V-Form: kürzere Baulänge, ca. 20 % besseres Leistungsgewicht; Nachteil: höherer Aufwand (2 Nockenwellen, doppelte Gaswege)."},
+{id:"k14",cat:"Kolbentrieb",type:"mc",
+ q:"Wozu dient eine Steuerkette?",
+ opts:["Sie verbindet Kurbelwelle und Nockenwelle und synchronisiert so die Ventilsteuerung mit der Kolbenbewegung (beim Viertakter im Verhältnis 2:1).",
+ "Sie treibt die Ölpumpe an.",
+ "Sie sichert den Kolbenbolzen.",
+ "Sie überträgt die Motorleistung auf das Getriebe."],a:0,
+ expl:"Die Steuerkette (alternativ Zahnriemen/Stirnräder) überträgt die Drehung der Kurbelwelle auf die Nockenwelle. Beim Viertaktmotor dreht die Nockenwelle mit halber Kurbelwellendrehzahl (2:1), damit die Ventile im richtigen Takt öffnen und schließen. Springt die Kette über, stimmen die Steuerzeiten nicht mehr – Gefahr von Ventil-Kolben-Kontakt."},
+{id:"k15",cat:"Kolbentrieb",type:"mc",
+ q:"Warum ist der Kolben meist hohl ausgeführt?",
+ opts:["Um die oszillierende Masse klein zu halten (geringere Massenkräfte) – zudem ermöglicht der Hohlraum Kühlung",
+ "Um Kraftstoff im Kolben zu speichern",
+ "Aus rein optischen Gründen",
+ "Damit Öl in den Brennraum gelangen kann"],a:0,
+ expl:"Der Kolben gehört zu den oszillierenden Massen – seine Massenkräfte wachsen mit m·r·ω², also quadratisch mit der Drehzahl. Eine leichte, hohle Bauweise (dünnwandig, mit Rippen) reduziert Massenkräfte, Lagerbelastung und Vibrationen. Der Hohlraum erleichtert zudem die Wärmeabfuhr (z. B. Kolbenbodenkühlung durch Spritzöl)."},
+{id:"k16",cat:"Kolbentrieb",type:"match",
+ q:"Ordnen Sie den Bauteilen die üblichen Werkstoffe zu:",
+ pairs:[["Kolben","Aluminium-Legierung"],["Pleuelstange","geschmiedeter Vergütungsstahl"],["Motorblockgehäuse","Grauguss oder Alu-Druckguss"],["Kurbelwelle","legierter / Nitrier-Stahl bzw. Gusseisen"]],
+ expl:"Kolben: Al-Legierungen (leicht, gute Wärmeleitung). Pleuel: geschmiedeter Stahl – steif und leicht, belastet auf Zug/Druck und Biegung. Motorblock: Grauguss oder Aluminiumguss. Kurbelwelle: legierter Stahl, C-reicher oberflächengehärteter Stahl, Nitrierstahl (überlegen, aber teuer) oder Gusseisen – ausgelegt auf Dauerfestigkeit."},
+{id:"k17",cat:"Kolbentrieb",type:"mc",
+ q:"Was erreicht man durch das Honen von Zylinderinnenflächen?",
+ opts:["Eine feine Kreuzschliff-Struktur, die Öl hält – für tragfähigen Schmierfilm, geringen Verschleiß und gute Abdichtung der Kolbenringe",
+ "Eine spiegelglatte Oberfläche völlig ohne Riefen",
+ "Eine Härtung des Materials durch Erwärmung",
+ "Eine Vergrößerung des Hubvolumens"],a:0,
+ expl:"Beim Honen entsteht ein definierter Kreuzschliff mit feinen Riefen, die als Öltaschen wirken. Der Schmierfilm zwischen Kolbenring und Zylinderwand bleibt stabil – das senkt Reibung und Verschleiß und verbessert das Einlaufverhalten und die Dichtwirkung. Eine perfekt glatte Fläche wäre schlechter, weil sie kein Öl halten könnte."},
+{id:"k18",cat:"Kolbentrieb",type:"mc",
+ q:"Wie erreicht man bei Viertaktmotoren, dass kein Motorenöl in den Brennraum kommt?",
+ opts:["Durch den Ölabstreifring am Kolben (unterster Kolbenring), der das Öl von der Zylinderwand zurück in die Ölwanne abstreift, plus Ventilschaftdichtungen",
+ "Durch dickflüssigeres Öl",
+ "Durch höheren Öldruck",
+ "Durch Verzicht auf Zylinderschmierung"],a:0,
+ expl:"Der Kolben trägt mehrere Ringe: Kompressionsringe dichten den Brennraum gegen das Kurbelgehäuse ab, der unterste Ring ist der Ölabstreifring – er streift überschüssiges Öl von der Zylinderwand ab und führt es über Bohrungen zurück. Zusätzlich verhindern Ventilschaftdichtungen, dass Öl entlang der Ventilschäfte in den Brennraum läuft."},
+{id:"k19",cat:"Kolbentrieb",type:"text",
+ q:"Was passiert, wenn absolut zu wenig Öl im Motor ist? Nennen Sie die beiden Begriffe, die den Schaden beschreiben.",
+ model:"Kolbenfresser (Kolben frisst sich mangels Schmierung in der Zylinderwand fest) und Lagerschaden (Pleuel-/Hauptlager laufen heiß und fressen).",
+ accept:[["kolbenfresser","fresser","kolbenklemmer"],["lagerschaden","pleuellager","lagerfresser","lager"]],min:2,
+ expl:"Ohne ausreichend Öl bricht der hydrodynamische Schmierfilm zusammen: Es kommt zu Mischreibung, lokaler Überhitzung und Verschweißung. Die beiden klassischen Schadensbegriffe sind der Kolbenfresser (Kolben/Zylinderwand) und der Lagerschaden (Gleitlager der Kurbelwelle und Pleuel). Beides führt meist zum kapitalen Motorschaden."},
+{id:"k20",cat:"Kolbentrieb",type:"num",
+ q:"Rechenaufgabe Kolbenbeschleunigung (im OT, Glieder ab 4. Ordnung vernachlässigt):\nKurbelradius r = 45 mm, Pleuellänge L = 150 mm, Drehzahl n = 3000 min⁻¹.\nBerechnen Sie die Kolbenbeschleunigung im OT in m/s².\nFormel: a = r·ω²·(cos α + λ·cos 2α) mit λ = r/L, im OT gilt α = 0.",
+ a:5772,tol:0.05,unit:"m/s²",
+ hint:"ω = 2π·n/60 = 314,16 s⁻¹ · λ = 45/150 = 0,3 · a = r·ω²·(1+λ)",
+ expl:"ω = 2π·3000/60 = 314,16 s⁻¹. λ = r/L = 0,3. Im OT (α=0): a = r·ω²·(1+λ) = 0,045 · 314,16² · 1,3 ≈ 5772 m/s² – fast das 600-fache der Erdbeschleunigung! Deshalb müssen oszillierende Massen (Kolben, Teil des Pleuels) so klein wie möglich sein."},
+{id:"k21",cat:"Kolbentrieb",type:"num",
+ q:"Rechenaufgabe Massenkraft:\nDie oszillierende Masse aus Kolben und anteiliger Pleuelstange beträgt m = 0,8 kg, die Beschleunigung im OT a = 5772 m/s² (aus voriger Aufgabe).\nWie groß ist die oszillierende Massenkraft in N?",
+ a:4618,tol:0.05,unit:"N",
+ hint:"F = m · a",
+ expl:"F = m·a = 0,8 kg · 5772 m/s² ≈ 4618 N ≈ 4,6 kN. Diese Kraft wirkt bei jeder Umdrehung wechselnd auf Kolbenbolzen, Pleuel und Lager. Ziel der Auslegung: Massenkräfte 1. und 2. Ordnung durch Massenausgleich (Gegengewichte, Ausgleichswellen, geeignete Zylinderzahl/-anordnung) möglichst zu Null machen."},
+/*B1*/
+/* ---------- VERBRENNUNGSMOTOREN OTTO/DIESEL ---------- */
+{id:"v1",cat:"Otto- & Dieselmotor",type:"mc",
+ q:"Beschreiben Sie den realen Ablauf in einem Viertakt-Ottomotor. Welche Reihenfolge ist richtig?",
+ opts:["Ansaugen des Gemischs (Unterdruck) → Verdichten → Zündung kurz vor OT → Verbrennen/Expandieren → Auslassventil öffnet vor UT → Ausschieben",
+ "Ansaugen reiner Luft → Einspritzen → Selbstzündung → Expandieren → Ausschieben",
+ "Verdichten → Ansaugen → Zünden → Ausschieben",
+ "Ansaugen → Zünden im UT → Verdichten → Ausschieben"],a:0,
+ svg:'<svg viewBox="0 0 460 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12"><polyline points="60,190 200,178 200,150 90,90 75,40 70,120 60,190" fill="none" stroke="#4f8ef7" stroke-width="2.5"/><line x1="60" y1="195" x2="200" y2="186" stroke="#f06262" stroke-width="2" stroke-dasharray="4,3"/><line x1="40" y1="20" x2="40" y2="210" stroke="#93a1bd"/><line x1="40" y1="210" x2="240" y2="210" stroke="#93a1bd"/><text x="20" y="30" fill="#93a1bd">p</text><text x="235" y="225" fill="#93a1bd">V</text><circle cx="90" cy="90" r="4" fill="#f0b429"/><text x="98" y="86" fill="#f0b429">Zündung kurz vor OT</text><text x="120" y="135" fill="#4f8ef7">Expansion</text><text x="105" y="172" fill="#4f8ef7">Verdichten</text><text x="95" y="205" fill="#f06262">Ansaugen (Unterdruck)</text><text x="260" y="60" fill="#93a1bd">Indikatordiagramm</text><text x="260" y="80" fill="#93a1bd">Otto-Motor (real,</text><text x="260" y="100" fill="#93a1bd">schematisch)</text></svg>',
+ expl:"1. Hub: Ansaugen des Brennstoff-Luft-Gemischs – Unterdruck durch Drosselverluste am Einlassventil. 2. Hub: Verdichten; Zündung erfolgt kurz vor OT (Fremdzündung per Zündkerze). 3. Hub: Verbrennung mit Druckanstieg, dann Expansion; Auslassventil öffnet schon vor UT. 4. Hub: Ausschieben der Abgase mit leichtem Überdruck (Drosselwiderstand Auslassventil)."},
+{id:"v2",cat:"Otto- & Dieselmotor",type:"mc",
+ q:"Worin unterscheidet sich der reale Ablauf des Viertakt-Dieselmotors vom Ottomotor?",
+ opts:["Es wird reine Luft angesaugt und hoch verdichtet; kurz vor OT wird Kraftstoff eingespritzt, der sich an der heißen Luft selbst entzündet",
+ "Es wird ein Gemisch angesaugt und per Zündkerze gezündet",
+ "Der Diesel hat keine Ventile",
+ "Der Diesel verdichtet nicht"],a:0,
+ expl:"Der Diesel saugt reine Frischluft an und verdichtet sie hoch (ε = 12…22) – dabei erhitzt sich die Luft auf über 700 °C. Kurz vor OT beginnt die Einspritzung; der Kraftstoff entzündet sich selbst (Selbstzünder, keine Zündkerze). Kennzeichen Diesel: hohes Verdichtungsverhältnis, zwangsgesteuerte Ventile, Selbstzündung, Dieselkraftstoff."},
+{id:"v3",cat:"Otto- & Dieselmotor",type:"match",
+ q:"Wann wird der Kraftstoff eingespritzt? Ordnen Sie zu:",
+ pairs:[["Viertakt-Otto (üblich)","vor dem Einlassventil / in den Ansaughub"],["Viertakt-Otto (Direkteinspritzer)","nach Abschluss des Ansaugtaktes in den Brennraum"],["Viertakt-Diesel","kurz vor OT am Ende des Verdichtungstaktes"]],
+ expl:"Beim Ottomotor erfolgt die Einspritzung üblicherweise vor dem Einlassventil bzw. in den Ansaughub, damit sich ein homogenes Gemisch bilden kann. Bei Otto-Direkteinspritzung wird nach dem Ansaugtakt direkt eingespritzt (Vorteil: Verdunstungskälte erhöht die Ladungsdichte). Beim Diesel wird erst kurz vor OT in die heiße, verdichtete Luft eingespritzt – mit Vor- und Haupteinspritzung."},
+{id:"v4",cat:"Otto- & Dieselmotor",type:"multi",
+ q:"Nennen Sie Maßnahmen zur NOx-Reduzierung. (mehrere richtig)",
+ opts:["Abgasrückführung (AGR) – senkt die Verbrennungstemperatur",
+ "SCR-Katalysator mit Harnstoffeinspritzung (AdBlue)",
+ "Absenken der Spitzentemperatur der Verbrennung (z. B. spätere Einspritzung, Ladeluftkühlung)",
+ "Erhöhung der Verdichtung auf Maximum",
+ "Möglichst heiße und magere Verbrennung ohne Nachbehandlung"],a:[0,1,2],
+ expl:"Stickoxide entstehen bei hohen Verbrennungstemperaturen und Luftüberschuss. Gegenmaßnahmen: AGR (rückgeführtes Abgas wirkt als Inertgas und senkt die Spitzentemperatur), SCR-Technik mit AdBlue (reduziert NOx katalytisch zu N₂ und H₂O) sowie innermotorische Maßnahmen, die die Verbrennungstemperatur senken. Höhere Temperaturen würden NOx dagegen erhöhen."},
+{id:"v5",cat:"Otto- & Dieselmotor",type:"multi",
+ q:"Welche Regelventile/Regeleinrichtungen kann ein Turbolader haben? (mehrere richtig)",
+ opts:["Wastegate – leitet überschüssiges Abgas um die Turbine herum",
+ "Abblasventil auf der Verdichterseite – bläst überschüssige komprimierte Luft ab",
+ "Variable Turbinengeometrie (VTG) – verstellbare Leitschaufeln (v. a. Diesel)",
+ "Thermostatventil im Kühlkreislauf",
+ "Druckbegrenzungsventil der Ölpumpe"],a:[0,1,2],
+ expl:"Der Ladedruck steigt mit der Drehzahl und muss geregelt werden, sonst droht Motorschaden. Möglichkeiten: Wastegate (Bypass der Turbine auf Abgasseite), Abblasventil (Verdichterseite), elektronische Ladedruckregelung und VTG – verstellbare Turbinenleitschaufeln, die das Wastegate überflüssig machen (wegen der höheren Abgastemperaturen des Otto fast nur bei Dieseln)."},
+{id:"v6",cat:"Otto- & Dieselmotor",type:"mc",
+ q:"Was saugt ein Turbolader an – und welches Medium treibt ihn an?",
+ opts:["Der Verdichter saugt Frischluft an; angetrieben wird die Turbine vom heißen Abgasstrom des Motors",
+ "Er saugt Abgas an und wird von Frischluft angetrieben",
+ "Er saugt Kraftstoff an und wird elektrisch angetrieben",
+ "Er saugt Öl an und wird vom Kühlwasser angetrieben"],a:0,
+ svg:'<svg viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12"><rect x="200" y="60" width="120" height="80" rx="10" fill="none" stroke="#93a1bd" stroke-width="2"/><text x="260" y="105" fill="#e8edf7" text-anchor="middle">Motor</text><circle cx="100" cy="100" r="34" fill="none" stroke="#4f8ef7" stroke-width="2.5"/><text x="100" y="96" fill="#4f8ef7" text-anchor="middle">Ver-</text><text x="100" y="111" fill="#4f8ef7" text-anchor="middle">dichter</text><circle cx="420" cy="100" r="34" fill="none" stroke="#f06262" stroke-width="2.5"/><text x="420" y="96" fill="#f06262" text-anchor="middle">Tur-</text><text x="420" y="111" fill="#f06262" text-anchor="middle">bine</text><line x1="134" y1="100" x2="386" y2="100" stroke="#f0b429" stroke-width="4" stroke-dasharray="8,5"/><text x="260" y="92" fill="#f0b429" text-anchor="middle">gemeinsame Welle</text><path d="M30,100 L62,100" stroke="#4f8ef7" stroke-width="3" marker-end="url(#x)"/><text x="14" y="80" fill="#4f8ef7">Frischluft</text><path d="M122,72 C150,40 180,40 205,58" stroke="#4f8ef7" stroke-width="3" fill="none"/><text x="130" y="36" fill="#4f8ef7">Ladeluft (+Kühler)</text><path d="M318,140 C350,165 380,160 400,132" stroke="#f06262" stroke-width="3" fill="none"/><text x="310" y="178" fill="#f06262">heißes Abgas</text><path d="M452,90 L495,75" stroke="#f06262" stroke-width="3"/><text x="445" y="60" fill="#93a1bd">Auspuff</text></svg>',
+ expl:"Die heißen Abgase strömen durch den Abgaskrümmer und treiben die Turbine an. Diese sitzt mit dem Verdichter auf einer gemeinsamen Welle (5.000–100.000 min⁻¹!). Der Verdichter saugt Frischluft an, komprimiert sie (Drucksteigerung ca. 2,5–3-fach) – die Ladeluft wird meist im Ladeluftkühler gekühlt, bevor sie in die Zylinder gelangt (höhere Dichte → mehr Leistung)."},
+{id:"v7",cat:"Otto- & Dieselmotor",type:"mc",
+ q:"Was passiert, wenn man 2 Turbolader parallel anordnet – und was, wenn man sie sequentiell schaltet?",
+ opts:["Parallel: jeder Lader bedient einen Teil der Zylinder (mehr Durchsatz). Sequentiell: kleiner Lader spricht früh an, der große übernimmt bei hohem Abgasstrom – breiteres nutzbares Drehzahlband",
+ "Parallel halbiert sich die Leistung, sequentiell ist verboten",
+ "Beides führt zwangsläufig zur Zerstörung des Motors",
+ "Es gibt keinen Unterschied"],a:0,
+ expl:"Bi-/Twin-Turbo: Bei Parallelschaltung versorgt jeder Lader eine Zylinderbank – guter Durchsatz, bei Mehrzylindermaschinen sehr gut nutzbar. Bei sequentieller Schaltung arbeitet zunächst ein kleiner Lader (wenig Massenträgheit → frühes Ansprechen, weniger „Turboloch“); sobald der Motor genug Abgasstrom liefert (Bedingungen für den Abgasdurchsatz erfüllt), wird der größere zugeschaltet."},
+{id:"v8",cat:"Otto- & Dieselmotor",type:"mc",
+ q:"Worin können sich die Kolbenoberflächen von Otto- und Dieselmotor unterscheiden?",
+ opts:["Dieselkolben haben oft eine Brennraummulde (Kolbenmulde) im Boden, Ottokolben sind eher eben oder leicht gewölbt",
+ "Dieselkolben sind immer verchromt",
+ "Ottokolben bestehen aus Holzverbundwerkstoff",
+ "Es gibt keinerlei Unterschiede"],a:0,
+ expl:"Beim Diesel mit Direkteinspritzung liegt der Brennraum großteils in der Kolbenmulde – der Kraftstoff wird direkt in diese Mulde gespritzt, die die Luftverwirbelung und Gemischbildung unterstützt. Ottokolben sind meist flach oder leicht gewölbt; bei Direkteinspritzern können auch sie konturiert sein, um die Ladungsbewegung (z. B. Schichtladung) zu lenken."},
+{id:"v9",cat:"Otto- & Dieselmotor",type:"mc",
+ q:"Wann erfolgt die Zündung des Kraftstoffs beim Dieselmotor?",
+ opts:["Durch Selbstzündung an der heißen, hochverdichteten Luft – nach Einspritzbeginn kurz vor OT (nach dem Zündverzug)",
+ "Durch eine Zündkerze genau im UT",
+ "Bereits beim Ansaugen",
+ "Erst beim Öffnen des Auslassventils"],a:0,
+ expl:"Die hohe Verdichtung (ε = 12…22) erhitzt die angesaugte Luft über die Zündtemperatur des Diesels. Kurz vor OT wird eingespritzt (Vor- und Haupteinspritzung); nach kurzem Zündverzug entzündet sich das Gemisch selbst. Eine Glühkerze unterstützt nur den Kaltstart."},
+{id:"v10",cat:"Otto- & Dieselmotor",type:"num",
+ q:"Mit welcher Flammfrontgeschwindigkeit ist im normalen Verbrennungsprozess (Ottomotor) ca. zu rechnen?\nGeben Sie einen typischen Wert in m/s an (Bereich laut Vorlesung: 15–30 m/s).",
+ a:22,tol:0.45,unit:"m/s",
+ hint:"Vorlesung: ca. 15 … 30 m/s",
+ expl:"Die normale Flammenfront läuft mit ca. 15–30 m/s durch den Brennraum (deflagrative Verbrennung). Bei klopfender Verbrennung (Selbstentzündung von Endgas) entstehen dagegen Druckwellen mit weit höheren Geschwindigkeiten – thermisch wie mechanisch eine Überforderung des Motors."},
+{id:"v11",cat:"Otto- & Dieselmotor",type:"text",
+ q:"Was bewirkt eine Vorkammerzündung?",
+ model:"In einer kleinen Vorkammer wird ein (fetteres) Gemisch gezündet; die Flammenstrahlen schießen durch Kanäle in den Hauptbrennraum und entzünden dort das magere Gemisch – kontrollierte, schnelle Verbrennung, ca. 20 % weniger Verbrauch bei gleicher Leistung.",
+ accept:[["vorkammer","kammer"],["hauptbrennraum","flamme","zuendet","entzuendet","mager","verbrauch","kontrolle","schneller","fackel"]],min:2,
+ expl:"Vor dem Hauptbrennraum sitzt eine über schmale Kanäle verbundene Vorkammer (Technik seit ca. 1906). Aktiv: Kraftstoff wird direkt in die Vorkammer eingespritzt (fettes Gemisch), per Zündkerze gezündet; die Flammen breiten sich in den Hauptbrennraum aus und entzünden dort das magere Gemisch. Passiv: das Gemisch gelangt über Überströmkanäle/Prallbleche in die Kammer. Vorteile: präzise Kontrolle der Verbrennung, effizientere Kraftstoffnutzung, ca. 20 % weniger Verbrauch; Nachteile: komplexere Bauweise, thermisch kritische Kammergeometrie."},
+{id:"v12",cat:"Otto- & Dieselmotor",type:"mc",
+ q:"Warum öffnet man das Auslassventil schon vor Erreichen von UT?",
+ opts:["Damit die Abgase mit ihrem Restdruck schon selbst ausströmen – das verringert die Ausschiebearbeit im 4. Takt",
+ "Damit Frischluft früher einströmen kann",
+ "Um die Verdichtung zu erhöhen",
+ "Aus Sicherheitsgründen gegen Überdrehzahl"],a:0,
+ expl:"Öffnet das Auslassventil kurz vor UT (Punkt 5 im Indikatordiagramm), strömt ein Großteil der Abgase aufgrund des Restdrucks von selbst aus. Der Kolben muss im Ausschiebetakt dann gegen deutlich geringeren Druck arbeiten. Der kleine Verlust an Expansionsarbeit wird durch die geringere Ausschiebearbeit überkompensiert."},
+{id:"v13",cat:"Otto- & Dieselmotor",type:"tf",
+ q:"Zwischen Ausstoß- und Ansaugprozess entsteht ein Druckunterschied im Zylinder (Ausschieben mit Überdruck, Ansaugen mit Unterdruck). Dieser Druckunterschied ist als Arbeitsverlust zu werten.",
+ a:true,
+ expl:"Richtig: Beim Ansaugen herrscht Unterdruck (Drosselverluste am Einlassventil), beim Ausschieben leichter Überdruck (Drosselwiderstand am Auslassventil). Diese Ladungswechselschleife läuft im p-V-Diagramm gegen den Uhrzeigersinn – sie kostet Arbeit (Ladungswechsel-/Drosselverluste). Abmilderung bei modernen Motoren: Aufladung (Turbo), variable Ventilsteuerung/größere Ventilquerschnitte und Drosselfreiheit (z. B. Diesel, Otto mit variablem Ventilhub)."},
+{id:"v14",cat:"Otto- & Dieselmotor",type:"multi",
+ q:"Was müssen Sie bei einem Ölwechsel beachten? Nennen Sie mind. 3 Positionen. (mehrere richtig)",
+ opts:["Öl betriebswarm ablassen und vollständig ablaufen lassen",
+ "Ölfilter mitwechseln und Dichtring der Ablassschraube erneuern",
+ "Vorgeschriebene Ölsorte/Spezifikation und korrekte Füllmenge (Messstab/Anzeige) einhalten, Altöl fachgerecht entsorgen",
+ "Neues Öl bei laufendem Motor durch den Einfüllstutzen pressen",
+ "Das alte Öl einfach mit neuem Öl mischen, ohne abzulassen"],a:[0,1,2],
+ expl:"Fachgerechter Ölwechsel: Motor warmfahren (dünnflüssiges Öl läuft besser ab), Öl vollständig ablassen, Ölfilter wechseln, Dichtring der Ablassschraube erneuern und mit korrektem Drehmoment anziehen, vorgeschriebene Ölspezifikation (Freigabe) und Füllmenge einhalten, Ölstand kontrollieren, Altöl fachgerecht entsorgen."},
+{id:"v15",cat:"Otto- & Dieselmotor",type:"mc",
+ q:"Was bewirkt eine frühe (verfrühte) Selbstzündung bei Ottomotoren im leichten und im schweren Fall?",
+ opts:["Leicht: Klopfen/Klingeln mit Leistungs- und Wirkungsgradeinbußen. Schwer: thermische und mechanische Überlastung bis zum Motorschaden (z. B. Kolbenschäden)",
+ "Leicht: mehr Leistung. Schwer: noch mehr Leistung",
+ "Sie hat keinerlei Auswirkungen",
+ "Nur der Auspuff wird lauter"],a:0,
+ expl:"Entzündet sich das Gemisch vor dem Zündzeitpunkt selbst (Klopfen), laufen unkontrollierte Druckwellen durch den Brennraum. Im leichten Fall: hörbares Klingeln, Effizienzverlust. Im schweren Fall: thermische und mechanische Überforderung – durchgebrannte Kolben, beschädigte Lager. Abhilfe: klopffeste Kraftstoffe (hohe Oktanzahl, früher Bleitetraethyl, heute klopffeste Komponenten wie Alkohole), Klopfsensoren, angepasste Verdichtung."},
+{id:"v16",cat:"Otto- & Dieselmotor",type:"mc",
+ q:"Warum kann es bei Dieselmotoren nicht zu einer verfrühten Selbstzündung kommen?",
+ opts:["Weil sich während der Verdichtung nur reine Luft im Zylinder befindet – der Kraftstoff wird erst kurz vor OT eingespritzt",
+ "Weil Diesel grundsätzlich nicht brennbar ist",
+ "Weil die Verdichtung beim Diesel zu niedrig ist",
+ "Weil die Zündkerze das verhindert"],a:0,
+ expl:"Beim Diesel wird reine Luft verdichtet – ohne Kraftstoff kann nichts vorzeitig zünden. Die Zündung beginnt erst mit der Einspritzung kurz vor OT und ist damit über den Einspritzzeitpunkt exakt steuerbar. Die Selbstzündung ist hier gewollt und das Funktionsprinzip; „Klopfen“ im Otto-Sinne (Endgas-Selbstzündung) gibt es nicht."},
+{id:"v17",cat:"Otto- & Dieselmotor",type:"mc",
+ q:"Was ist beim Einbau einer neuen Steuerkette zu beachten?",
+ opts:["Die Steuerzeiten: Kurbel- und Nockenwelle müssen exakt nach den Markierungen (OT-Stellung) zueinander positioniert werden; Kettenspanner/Gleitschienen prüfen bzw. erneuern",
+ "Die Kette muss möglichst locker hängen",
+ "Die Laufrichtung ist beliebig und Markierungen sind unwichtig",
+ "Der Motor muss dabei laufen"],a:0,
+ expl:"Beim Kettenwechsel müssen die Steuerzeiten exakt stimmen: Kurbelwelle auf OT Zylinder 1, Nockenwelle(n) nach Herstellermarkierungen ausrichten, Kette mit den Markierungsgliedern auflegen. Kettenspanner und Gleit-/Führungsschienen mit erneuern, danach Steuerzeiten durch Durchdrehen von Hand kontrollieren. Eine um einen Zahn versetzte Kette führt zu falschen Steuerzeiten bis hin zum Ventil-Kolben-Kontakt."},
+/*B2*/
+/* ---------- STRÖMUNGSMASCHINEN / WASSER ---------- */
+{id:"s1",cat:"Strömungsmaschinen & Wasser",type:"mc",
+ q:"Welche grundsätzlichen Formen hinsichtlich der Durchströmungsrichtung von Strömungsmaschinen gibt es?",
+ opts:["Radial und axial – als Zwischenform zusätzlich diagonal (halbaxial)",
+ "Nur vertikal und horizontal",
+ "Links- und rechtsdrehend",
+ "Laminar und turbulent"],a:0,
+ expl:"Nach der Durchströmungsrichtung des Laufrads unterscheidet man Radialmaschinen (Strömung senkrecht zur Achse, z. B. Francis-Eintritt, Radialverdichter) und Axialmaschinen (Strömung parallel zur Achse, z. B. Kaplan, Propeller). Als dritte (Zwischen-)Form gibt es Diagonalmaschinen, bei denen die Strömung die Welle schräg schneidet. Bei Pelton trifft der Strahl tangential aufs Rad."},
+{id:"s2",cat:"Strömungsmaschinen & Wasser",type:"match",
+ q:"Ordnen Sie den Wasserturbinen ihre typischen Fallhöhenbereiche zu:",
+ pairs:[["Pelton","ca. 50–1500 m (hoch)"],["Francis","ca. 20–300 m (mittel)"],["Diagonalturbine","ca. 20–80 m"],["Kaplan","ca. 2–30 m (niedrig)"]],
+ svg:'<svg viewBox="0 0 560 210" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12"><line x1="70" y1="170" x2="540" y2="170" stroke="#93a1bd"/><text x="300" y="200" fill="#93a1bd" text-anchor="middle">Fallhöhe H (logarithmisch) →</text><rect x="80" y="40" width="150" height="22" rx="11" fill="#34c98e"/><text x="155" y="56" fill="#0f1420" text-anchor="middle" font-weight="bold">Kaplan 2–30 m</text><rect x="170" y="75" width="140" height="22" rx="11" fill="#f0b429"/><text x="240" y="91" fill="#0f1420" text-anchor="middle" font-weight="bold">Diagonal 20–80 m</text><rect x="190" y="110" width="190" height="22" rx="11" fill="#4f8ef7"/><text x="285" y="126" fill="#fff" text-anchor="middle" font-weight="bold">Francis 20–300 m</text><rect x="300" y="145" width="230" height="22" rx="11" fill="#f06262"/><text x="415" y="161" fill="#fff" text-anchor="middle" font-weight="bold">Pelton 50–1500 m</text></svg>',
+ expl:"Merkreihenfolge nach Fallhöhe: Kaplan (niedrig, große Wassermengen, Flusskraftwerke) → Diagonal (mittlere Fallhöhen, schwankender Durchfluss) → Francis (mittel, universell) → Pelton (hoch, geringe Durchflussmengen, Hochgebirge, bis ~2000 m einsetzbar). Bei der spezifischen Drehzahl nq ist die Reihenfolge umgekehrt: Pelton am niedrigsten, Kaplan am höchsten."},
+{id:"s3",cat:"Strömungsmaschinen & Wasser",type:"mc",
+ q:"Wie gewinnt man elektrische Energie mit Strömungsmaschinen?",
+ opts:["Die Strömung treibt das Laufrad an; die Rotationsenergie der Welle wird über einen Generator in elektrische Energie umgewandelt",
+ "Das Wasser erzeugt durch Reibung direkt Strom",
+ "Über Solarzellen im Laufrad",
+ "Durch Elektrolyse des Wassers"],a:0,
+ expl:"Die potenzielle/kinetische Energie des Mediums wird im Laufrad in mechanische Rotationsenergie umgewandelt (Impuls- bzw. Reaktionswirkung), die Welle treibt einen Generator, der die mechanische Energie in elektrische umwandelt. Leistung Wasserkraft: P = ρ·g·Q·H·η."},
+{id:"s4",cat:"Strömungsmaschinen & Wasser",type:"mc",
+ q:"Welche Turbinenform kann auch als Pumpe effektiv genutzt werden?",
+ opts:["Die Francis-Turbine (als Pumpturbine, z. B. in Pumpspeicherwerken wie Goldisthal)",
+ "Die Pelton-Turbine",
+ "Die Durchströmturbine (Ossberger)",
+ "Das Wasserrad"],a:0,
+ expl:"Die Francis-Turbine ist umkehrbar: Als Francis-Pumpturbine arbeitet sie im Turbinenbetrieb stromerzeugend und im Pumpbetrieb (umgekehrte Drehrichtung) fördernd. Deutsche Pumpspeicherwerke wie Goldisthal (4 Francis-Pumpturbinen, 1.060 MW) oder Markersbach nutzen genau das. Pelton ist als Freistrahlturbine dafür ungeeignet."},
+{id:"s5",cat:"Strömungsmaschinen & Wasser",type:"text",
+ q:"Was ist ein Lastabwurf?",
+ model:"Der plötzliche Wegfall (oder starke Reduktion) der elektrischen Last am Generator. Die bremsende Generatorwirkung fehlt, die Turbine droht durchzugehen (Drehzahlanstieg), zusätzlich entstehen Druckstöße im Wasserweg.",
+ accept:[["last","netz","generator"],["wegfall","weg","ploetzlich","abfall","faellt","reduzier","ausfall","abgeworfen"]],min:2,
+ expl:"Beim Lastabwurf fällt die elektrische Last plötzlich weg – z. B. durch Netztrennung. Ohne bremsendes Generatormoment beschleunigt die weiter beaufschlagte Turbine (Gefahr des „Durchgehens“), gleichzeitig erzeugt die Durchflussänderung Druckstöße (Wasserschlag). Maßnahmen: schnelles, geregeltes Schließen von Leitapparat/Düsen (S-Kurve), Strahlablenker bei Pelton, Bypass-/Entlastungswege, große Schwungmassen."},
+{id:"s6",cat:"Strömungsmaschinen & Wasser",type:"mc",
+ q:"Was ist Kavitation – und aus welchen Phasen besteht der Vorgang?",
+ opts:["Dampfblasenentstehung (lokaler Druck fällt unter den Dampfdruck) und anschließende Dampfblasenimplosion bei Druckanstieg",
+ "Korrosion des Werkstoffs durch aggressives Wasser",
+ "Wassertropfenerosion bei Dampfturbinen",
+ "Dampfblasenbildung ohne nachfolgende Implosion"],a:0,
+ svg:'<svg viewBox="0 0 560 170" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12"><path d="M20,120 C120,60 320,60 540,120" fill="none" stroke="#4f8ef7" stroke-width="3"/><text x="40" y="150" fill="#93a1bd">Schaufelprofil / Engstelle</text><circle cx="190" cy="78" r="5" fill="none" stroke="#34c98e" stroke-width="2"/><circle cx="230" cy="70" r="9" fill="none" stroke="#f0b429" stroke-width="2"/><circle cx="280" cy="68" r="13" fill="none" stroke="#f0b429" stroke-width="2"/><circle cx="340" cy="72" r="8" fill="none" stroke="#f06262" stroke-width="2.5" stroke-dasharray="3,2"/><path d="M385,80 l8,-8 m0,8 l-8,-8 m12,2 l6,-2 m-4,8 l5,4" stroke="#f06262" stroke-width="2"/><text x="150" y="40" fill="#34c98e">Entstehung (p &lt; p_Dampf)</text><text x="330" y="35" fill="#f06262">Implosion bei Druckanstieg</text><text x="430" y="105" fill="#f06262">Mikrojet →</text><text x="430" y="122" fill="#f06262">Materialabtrag</text></svg>',
+ expl:"Kavitation = Dampfblasenentstehung + Dampfblasenimplosion. Sinkt der lokale Druck unter den Dampfdruck (hohe Geschwindigkeit, Engstellen, Saugseite), verdampft Wasser zu Blasen. Steigt der Druck wieder, implodieren sie schlagartig – die Blase beult einseitig aus und bildet einen sich schnell drehenden Torus (Mikrojet). Was Kavitation NICHT ist: Korrosion, Erosion durch Partikel, Tropfenerosion oder Blasenbildung ohne Implosion. Kennzahl: Kavitationszahl σ = (p₀ − p_v)/(½ρc₀²)."},
+{id:"s7",cat:"Strömungsmaschinen & Wasser",type:"multi",
+ q:"Warum ist Kavitation gefährlich? (mehrere richtig)",
+ opts:["Materialabtrag durch implodierende Blasen (Mikrojets) nahe der Wand",
+ "Abfall von Förderhöhe und Wirkungsgrad",
+ "Erhöhte Laufunruhe/Schwingungen → Schäden an Lagern, Wellen und Dichtungen",
+ "Kavitationsgeräusche",
+ "Sie erhöht den Wirkungsgrad der Maschine"],a:[0,1,2,3],
+ expl:"Merkmale/Folgen der Kavitation: Materialabtrag (abhängig von der Kavitationsfestigkeit des Werkstoffs), Abnahme der Förderhöhe (ca. 3 % Abfall gilt als Kavitationskriterium), Wirkungsgradabfall, Geräusche und erhöhte Laufunruhe mit Folgeschäden an Lagern, Wellen und Dichtungen. Besonders kritisch ist die wandnahe Implosion: Der Mikrojet hämmert direkt auf die Oberfläche."},
+{id:"s8",cat:"Strömungsmaschinen & Wasser",type:"mc",
+ q:"Bei der Strömung von erhitztem Wasser um eine Biegung in einem Ablaufrohr bemerken Sie eine milchig-trübe Flüssigkeit unmittelbar nach der Biegung. Wie erklären Sie sich diese Trübung?",
+ opts:["Einzelblasenkavitation: An der Biegung sinkt der lokale Druck unter den Dampfdruck des (heißen) Wassers – es bilden sich viele kleine Dampfblasen, die milchig-wolkig erscheinen",
+ "Kalkablagerungen lösen sich",
+ "Das Wasser vermischt sich mit Öl",
+ "Lichtbrechung durch die Rohrkrümmung"],a:0,
+ expl:"An der Innenseite der Biegung steigt die Geschwindigkeit, der statische Druck fällt. Da erhitztes Wasser einen hohen Dampfdruck hat, wird die Dampfdruckgrenze leicht unterschritten: Es entsteht Einzelblasenkavitation – ein milchig-wolkiges Blasengemisch. Stromabwärts, wo der Druck wieder steigt, implodieren die Blasen (Gefahr von Materialschäden an der Rohrwand)."},
+{id:"s9",cat:"Strömungsmaschinen & Wasser",type:"text",
+ q:"Was ist das Gefährliche an Kavitation? Verwenden Sie die Begriffe Entstehung, Implosionswalze bzw. Superkavitation.",
+ model:"Entstehung: Druck fällt unter den Dampfdruck → Dampfblasen/Schichtkavitation. Implosion nahe der Wand: Blase beult aus, bildet einen rotierenden Torus (Implosionswalze) mit Mikrojet → hämmernder Materialabtrag. Superkavitation: Wird die Schlepplänge des Kavitationsgebiets länger als die Profillänge, ist das ganze Profil von Dampf umschlossen.",
+ accept:[["implosion","walze","torus","mikrojet"],["superkavitation","schlepplaenge","profillaenge"]],min:1,
+ expl:"Ablauf: 1) Entstehung der Dampfgebiete bei Druckabsenkung (Einzelblasen → anliegende Schichtkavitation → Wirbelkavitation). 2) Bei Druckanstieg implodieren die Blasen; wandnah entsteht die gefährliche Implosionswalze (rotierender Torus mit Mikrojet), die Werkstoff zermürbt und abträgt. 3) Nimmt bei kleinerem Kavitationswert die Schlepplänge zu und überschreitet die Profillänge, spricht man von Superkavitation – das Profil läuft komplett im Dampfgebiet."},
+{id:"s10",cat:"Strömungsmaschinen & Wasser",type:"mc",
+ q:"Welche der großen Wasserturbinen hat das größte Gefährdungspotenzial durch Kavitation – und warum die anderen weniger?",
+ opts:["Die Francis-Turbine: Reaktionsturbine mit starkem Druckabbau im Laufrad und Saugrohr → kavitationsgefährdet und druckstoßempfindlich. Pelton: Freistrahl ohne Druckabbau im Laufrad; Kaplan/Diagonal: geringere Fallhöhen bzw. geringere Kavitationsneigung",
+ "Die Pelton-Turbine, weil der Strahl so schnell ist",
+ "Das Wasserrad, wegen der Holzschaufeln",
+ "Alle sind exakt gleich gefährdet"],a:0,
+ expl:"Francis-Turbinen sind als Reaktionsturbinen besonders kavitations- und druckstoßgefährdet: Der Druck wird auch im Laufrad abgebaut, am Laufradaustritt/Saugrohr kann er unter den Dampfdruck fallen. Pelton arbeitet als Impulsturbine bei Umgebungsdruck – kein Druckabbau im Laufrad. Die Diagonalturbine hat eine geringere Kavitationsneigung als Francis, Kaplan arbeitet bei kleinen Fallhöhen mit entsprechend moderaten Druckverhältnissen (aber auch hier ist Kavitation zu beachten)."},
+{id:"s11",cat:"Strömungsmaschinen & Wasser",type:"mc",
+ q:"Warum werden die Generatoren von Wasserkraftwerken so extrem massiv ausgeführt?",
+ opts:["Die große rotierende Schwungmasse begrenzt den Drehzahlanstieg bei Lastabwurf und muss auch Überdrehzahlen (Durchgehen) mechanisch überstehen",
+ "Nur aus Korrosionsschutzgründen",
+ "Damit sie schwerer zu stehlen sind",
+ "Weil Kupfer billiger als Aluminium ist"],a:0,
+ expl:"Bei einem Lastabwurf fehlt das bremsende Lastmoment – die Drehzahl steigt. Eine große Schwungmasse begrenzt die Drehzahländerung pro Zeit (dn/dt) und verschafft der Regelung Zeit zum Schließen von Leitapparat/Düsen. Zudem müssen Rotor und Lager die Fliehkräfte bei Überdrehzahl (Durchgangsdrehzahl) sicher ertragen. Langsam laufende Generatoren haben außerdem viele Pole und entsprechend große Durchmesser."},
+{id:"s12",cat:"Strömungsmaschinen & Wasser",type:"match",
+ q:"Nennen Sie pro Turbine die Stellglieder, mit denen man den Wasserstrom beeinflussen kann:",
+ pairs:[["Pelton","Düsennadel + Strahlablenker/Strahlabscheider"],["Francis","Leitapparat (Fink-Verteiler, bewegliche Leitschaufeln)"],["Kaplan","Leitapparat + verstellbare Laufschaufeln (Doppelregelung)"]],
+ expl:"Pelton: verstellbare Düsennadel regelt den Strahlquerschnitt; Strahlablenker (Deflektor) bzw. Strahlabscheider lenken den Strahl bei Schnellabschaltung ab, Bremsdüse auf die Schaufelrückseiten. Francis: Der Leitapparat (Fink-Verteiler) aus beweglichen Leitschaufeln regelt Durchfluss und Anströmrichtung. Kaplan: doppelt geregelt über Leitapparat UND verstellbare Laufschaufeln – daher hervorragende Teillastwirkungsgrade."},
+{id:"s13",cat:"Strömungsmaschinen & Wasser",type:"tf",
+ q:"Die Kaplan-Turbine ist eine Axialströmungsmaschine.",
+ a:true,
+ expl:"Richtig. Die Kaplan-Turbine wird axial durchströmt (Strömung nahezu parallel zur Welle, propellerartig) und ist eine Überdruck-/Reaktionsturbine mit 3–8 (oft verstellbaren) Laufschaufeln für Fallhöhen unter 80 m – die klassische Turbine für Flusskraftwerke. Sind die Laufschaufeln nicht verstellbar, spricht man von einer Propellerturbine."},
+{id:"s14",cat:"Strömungsmaschinen & Wasser",type:"mc",
+ q:"Wie ist die durchschnittliche Auslastung eines normalen Flusskraftwerkes – und warum schwankt die Leistung?",
+ opts:["Etwa 50–65 % – die Leistung schwankt mit der jahreszeitlich wechselnden Wasserführung des Flusses (Niedrigwasser, Schmelze, Hochwasser)",
+ "Nahezu 100 %, da Flüsse konstant fließen",
+ "Unter 5 %, da Flusskraftwerke nur nachts laufen",
+ "Genau 25 %, gesetzlich festgelegt"],a:0,
+ expl:"Laufwasserkraftwerke erreichen typisch 50–65 % Auslastung (z. B. Iffezheim ca. 54–61 %, Töging ca. 59–68 %). Die Leistung folgt der Wasserführung des Flusses: Schneeschmelze und Regenperioden bringen viel Wasser, Trockenphasen wenig; bei Hochwasser kann die nutzbare Fallhöhe sogar sinken. Pumpspeicherwerke liegen dagegen bei nur ~9–14 %, da sie als Spitzenlast-/Regelkraftwerke arbeiten."},
+{id:"s15",cat:"Strömungsmaschinen & Wasser",type:"mc",
+ q:"Welche Turbinenart kommt weltweit am meisten zum Einsatz – und warum?",
+ opts:["Die Francis-Turbine – sie deckt den breiten mittleren Fallhöhen- und Durchflussbereich ab, ist anpassungsfähig, effizient (>90 %) und kompakt",
+ "Die Pelton-Turbine, weil sie die älteste ist",
+ "Das Wasserrad, wegen der einfachen Bauweise",
+ "Die Durchströmturbine"],a:0,
+ expl:"Die Francis-Turbine dominiert: Fast alle größten Wasserkraftwerke der Welt (Drei-Schluchten, Itaipú, Baihetan …) nutzen Francis-Maschinen. Gründe: vielseitig einsetzbarer Fallhöhenbereich (~20–300 m), gute Regelbarkeit bei schwankender Fallhöhe und Durchfluss, hohe und stabile Wirkungsgrade (über 90 %, Spitzen bis 95 %), kompaktes Laufrad, geringe Wartungskosten – und als Pumpturbine nutzbar."},
+{id:"s16",cat:"Strömungsmaschinen & Wasser",type:"num",
+ q:"Berechnen Sie ein Wasserkraftwerk:\nFallhöhe H = 300 m, Volumenstrom Q = 3 m³/s, Wirkungsgrad η = 90 %, ρ = 1000 kg/m³, g = 9,81 m/s².\nWelche elektrische Leistung in MW liefert die Anlage? (P = η·ρ·g·Q·H)\nWelche Turbine wäre hier zu wählen? → Francis (mittlere Fallhöhe, mittlerer Durchfluss)",
+ a:7.95,tol:0.04,unit:"MW",
+ hint:"P = 0,9 · 1000 · 9,81 · 3 · 300 [W] → in MW umrechnen",
+ expl:"P = η·ρ·g·Q·H = 0,9 · 1000 · 9,81 · 3 · 300 ≈ 7,95 · 10⁶ W ≈ 7,95 MW (theoretisch 8,83 MW, mit η = 90 % rund 7,95 MW). Bei H = 300 m und mittlerem Durchfluss ist die Francis-Turbine die richtige Wahl. Merke: Leistung ist proportional zu Q und H."},
+{id:"s17",cat:"Strömungsmaschinen & Wasser",type:"mc",
+ q:"Welche Pumpenart kann eine höhere Druckerhöhung (Förderhöhe je Stufe) vollbringen – radial oder axial?",
+ opts:["Die Radialpumpe: Durch die Zentrifugalwirkung im radial durchströmten Laufrad sind hohe Drücke/Förderhöhen je Stufe möglich; Axialpumpen liefern dagegen große Volumenströme bei kleiner Förderhöhe",
+ "Die Axialpumpe erzeugt die höchsten Drücke",
+ "Beide sind identisch",
+ "Keine von beiden kann Druck erhöhen"],a:0,
+ expl:"Radialpumpen (Kreiselpumpen mit radialem Laufrad) nutzen die Zentrifugalbeschleunigung des Mediums von innen nach außen – das ergibt hohe Druckerhöhungen je Stufe (hohe Förderhöhe, kleinere Volumenströme). Axialpumpen (Propellerpumpen) fördern sehr große Volumenströme bei geringer Druckerhöhung. Gleiches Prinzip gilt bei Verdichtern: Radialverdichter höheres Druckverhältnis je Stufe, Axialverdichter hoher Durchsatz."},
+/* ---------- WINDKRAFT & PROPELLER ---------- */
+{id:"w1",cat:"Windkraft & Propeller",type:"mc",
+ q:"Welche grundsätzlichen Achsenrichtungen gibt es bei Windkraftwerken?",
+ opts:["Horizontale Achse (klassisches Dreiblatt) und vertikale Achse (z. B. Savonius, Darrieus, H-Rotor)",
+ "Nur horizontale Achsen",
+ "Diagonale und tangentiale Achsen",
+ "Schwimmende und fliegende Achsen"],a:0,
+ expl:"Horizontalachsanlagen (HAWT) sind der Standard – mit Luv-Läufern (Rotor vor dem Turm, muss aktiv nachgeführt werden) und Lee-Läufern (richtet sich selbst aus, hat aber Windschatten vom Mast). Vertikalachsanlagen (VAWT): Savonius (Widerstandsläufer, cp ≈ 0,15–0,28, hohes Drehmoment), Darrieus (Auftriebsläufer, nicht selbstanlaufend), H-Rotor, Helix."},
+{id:"w2",cat:"Windkraft & Propeller",type:"mc",
+ q:"Wie werden Windkraftwerke hinsichtlich ihrer Regelung ausgestattet?",
+ opts:["Pitch-Regelung (aktive Blattverstellung um die Längsachse) oder Stall-Regelung (passiver Strömungsabriss durch feste Blattgeometrie)",
+ "Nur über die Bremse im Getriebe",
+ "Über das Anhalten des Windes",
+ "Über die Farbe der Rotorblätter"],a:0,
+ expl:"Pitch-Regelung: Die Blätter werden motorisch/hydraulisch um die Längsachse gedreht. Ab ca. 12 m/s wird der Pitchwinkel erhöht (Auftrieb sinkt, Drehzahl konstant), bei Sturm ab ca. 25 m/s Fahnenstellung (≈90°) und Stopp – heute Standard. Stall-Regelung: feste Blätter; bei zu viel Wind reißt die Strömung am Profil ab und begrenzt die Leistung passiv – einfach, aber träge und materialbelastend, heute kaum noch bei großen Anlagen (veraltet)."},
+{id:"w3",cat:"Windkraft & Propeller",type:"mc",
+ q:"Was macht ein Windkraftwerk beim Lastabwurf ohne gezieltes Herunterfahren?",
+ opts:["Ohne bremsendes Generatormoment beschleunigt der Rotor – die Anlage „geht durch“: Überdrehzahl mit Gefahr der Zerstörung (Fliehkräfte, Blattversagen)",
+ "Es bleibt einfach sofort stehen",
+ "Es dreht sich rückwärts",
+ "Nichts, der Wind regelt das selbst"],a:0,
+ expl:"Wie bei der Wasserturbine gilt: Fällt die elektrische Last weg, fehlt das Bremsmoment des Generators. Der weiter vom Wind angetriebene Rotor beschleunigt unkontrolliert – Überdrehzahl mit extremen Fliehkräften bis zum Bersten der Blätter. Deshalb: sofortige Pitch-Verstellung in Fahnenstellung (jedes Blatt einzeln verstellbar, auch bei Stromausfall), zusätzlich mechanische Bremse; veraltet ist die reine Stall-Begrenzung."},
+{id:"w4",cat:"Windkraft & Propeller",type:"mc",
+ q:"Was passiert, wenn beim Windkraftwerk die aktive Nachführung der Gondel (inkl. Rotor) aussetzt?",
+ opts:["Der Rotor wird schräg angeströmt (Gierfehler): Leistungsverlust und stark erhöhte, einseitige Wechselbelastungen/Schwingungen an Blättern, Lagern und Turm",
+ "Die Anlage produziert mehr Strom",
+ "Gar nichts, die Nachführung ist nur Komfort",
+ "Der Turm dreht sich von selbst weiter"],a:0,
+ expl:"Luv-Läufer müssen aktiv in den Wind gedreht werden (Azimut-/Yaw-Antrieb). Fällt die Nachführung aus, steht der Rotor schräg zum Wind: Die Leistungsaufnahme sinkt (effektive Fläche kleiner), vor allem aber entstehen asymmetrische, periodisch wechselnde Anströmungen über die Rotorebene – starke Biege-Wechsellasten und Schwingungen an Blättern, Gondellagern und Turm, im Extremfall gefährlich für die Struktur. Die Anlage muss dann abgeschaltet/getrimmt werden."},
+{id:"w5",cat:"Windkraft & Propeller",type:"mc",
+ q:"Nach welcher Grundformel baut sich die Betz'sche Maximalleistung auf – und wie groß ist sie?",
+ opts:["P = ½·ρ·A·v³ · cp mit cp,max = 16/27 ≈ 0,59 – maximal 59 % der Windleistung sind entnehmbar",
+ "P = m·g·h mit Wirkungsgrad 100 %",
+ "P = U·I mit cp = 0,95",
+ "P = ρ·g·Q·H mit cp = 0,80"],a:0,
+ svg:'<svg viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12"><path d="M40,70 C160,75 200,55 280,55 C380,55 420,30 540,25" fill="none" stroke="#4f8ef7" stroke-width="2"/><path d="M40,130 C160,125 200,145 280,145 C380,145 420,170 540,175" fill="none" stroke="#4f8ef7" stroke-width="2"/><line x1="280" y1="48" x2="280" y2="152" stroke="#f0b429" stroke-width="5"/><text x="280" y="38" fill="#f0b429" text-anchor="middle">Rotorebene A</text><path d="M60,100 L110,100" stroke="#34c98e" stroke-width="3"/><text x="60" y="90" fill="#34c98e">v₁</text><path d="M440,100 L470,100" stroke="#f06262" stroke-width="3"/><text x="445" y="90" fill="#f06262">v₂ = ⅓·v₁</text><text x="60" y="190" fill="#93a1bd">Stromröhre nach Betz: Verzögerung der Strömung entzieht Leistung</text></svg>',
+ expl:"Albert Betz (1920): Leistungsentnahme erfolgt durch Verzögerung der Strömung. Wird der Wind gar nicht verzögert, wird keine Leistung entnommen; wird er zu stark verzögert, sinkt der Durchsatz (im Extremfall „Verstopfung“). Das Optimum liegt bei v₂ = ⅓·v₁ hinter dem Rotor → cp,max = 16/27 ≈ 0,59. Windleistung: P = ½·ρ·A·v³ (A = π·R², v geht mit der 3. Potenz ein!)."},
+{id:"w6",cat:"Windkraft & Propeller",type:"num",
+ q:"Berechnen Sie die maximal entnehmbare Leistung (Betz) eines Windkraftwerkes:\nRotordurchmesser D = 100 m, Windgeschwindigkeit v = 10 m/s, Luftdichte ρ = 1,225 kg/m³, cp = 16/27.\nP = ½·ρ·(π·D²/4)·v³·cp — Ergebnis in MW.",
+ a:2.85,tol:0.05,unit:"MW",
+ hint:"A = π·100²/4 = 7854 m² · P = 0,5·1,225·7854·1000·0,593",
+ expl:"A = π·D²/4 = 7854 m². Windleistung: P_wind = ½·1,225·7854·10³ ≈ 4,81 MW. Mit Betz-Faktor 16/27 ≈ 0,593: P ≈ 2,85 MW. Merke die Abhängigkeiten: Leistung ~ D² (Fläche, quadratisch!) und ~ v³ (kubisch!) – deshalb lohnen größere Rotoren und windstarke Standorte überproportional."},
+{id:"w7",cat:"Windkraft & Propeller",type:"mc",
+ q:"Aufgrund welcher Belastungen muss der Flügel eines Windkraftwerkes im Bereich der Nabe extrem stark ausgeführt werden?",
+ opts:["An der Blattwurzel wirken die größten Biegemomente und Strukturkräfte – die aerodynamischen Kräfte des gesamten Blatts stützen sich dort ab",
+ "Weil dort die höchste Windgeschwindigkeit herrscht",
+ "Wegen der Blitzschutzleitung",
+ "Weil dort die Lackierung am dicksten ist"],a:0,
+ expl:"Die Blattwurzel hat zwar die geringste Anströmgeschwindigkeit und kleine aerodynamische Kräfte, aber sie trägt das gesamte Blatt: Alle über die Blattlänge verteilten Auftriebs-, Widerstands- und Gewichtskräfte erzeugen dort die größten Biegemomente (Hebelarm!) plus Fliehkräfte. Daher: dickes, starkes Profil an der Wurzel; zur Spitze hin schlank und aerodynamisch optimiert."},
+{id:"w8",cat:"Windkraft & Propeller",type:"mc",
+ q:"Wo erfolgt – über die Flügellänge gesehen – die maximale Leistungsaufnahme an Windleistung?",
+ opts:["Im äußeren Blattbereich (äußeres Drittel, nahe der Spitze): höchste Umfangsgeschwindigkeit, höchste Anströmung und größte überstrichene Ringfläche",
+ "Direkt an der Nabe",
+ "Exakt in der Blattmitte",
+ "Gleichmäßig über die gesamte Länge"],a:0,
+ expl:"Die Umfangsgeschwindigkeit u = ω·r steigt linear mit dem Radius – an der Spitze ist die Anströmung maximal. Zudem wächst die je Radius überstrichene Ringfläche (2π·r·dr) nach außen. Daher liefert das äußere Blattdrittel den Großteil der Leistung; ganz an der Spitze mindern allerdings Tip-Verluste (Druckausgleich, Wirbelbildung) den Ertrag wieder."},
+{id:"w9",cat:"Windkraft & Propeller",type:"mc",
+ q:"Warum baut man Axialströmungsmaschinen und Propellermaschinen vorrangig mit ungerader Anzahl von Flügeln oder Blättern?",
+ opts:["Bessere dynamische Laufruhe: Bei gerader Blattzahl stehen sich zwei Blätter genau gegenüber – passiert eines den Turm/die Störzone, verstärken sich die Lastwechsel; ungerade Blattzahlen vermeiden diese Symmetrie und Resonanzanregung",
+ "Ungerade Zahlen sind billiger in der Fertigung",
+ "Wegen des optischen Eindrucks",
+ "Damit man die Blätter leichter zählen kann"],a:0,
+ expl:"Bei gerader Blattzahl durchläuft immer genau dann ein Blatt den Turmschatten (bzw. die bodennahe langsame Strömung), wenn das gegenüberliegende oben in der schnellsten Strömung steht – die Lastunterschiede addieren sich über die symmetrische Achse zu starken periodischen Biege-/Nickmomenten. Ungerade Blattzahlen (z. B. 3) verteilen die Störungen asymmetrisch, die Anlage läuft dynamisch ruhiger. Drei Blätter sind zudem der beste Kompromiss aus Schnelllaufzahl, Kosten und Laufruhe."},
+{id:"w10",cat:"Windkraft & Propeller",type:"mc",
+ q:"Was bewirkt das Erreichen der Mach-Zahl (M ≈ 1) in einer Strömungsmaschine?",
+ opts:["Es treten Verdichtungsstöße (Schockwellen) auf: plötzlicher Geschwindigkeitsrückgang, Druckverluste und sinkender Wirkungsgrad",
+ "Die Leistung steigt unbegrenzt weiter",
+ "Das Medium gefriert",
+ "Nichts – die Mach-Zahl ist nur für Flugzeuge relevant"],a:0,
+ expl:"M = v/a mit a = √(γ·R·T) als Schallgeschwindigkeit. Erreicht die Strömung lokal M ≈ 1 (z. B. im engsten Querschnitt eines Verdichters oder an Blattspitzen), entstehen Verdichtungsstöße: schlagartiger Geschwindigkeitsabfall, Druckverluste, Wirkungsgradeinbruch, ggf. Strömungsabriss. Für hohe Effizienz wird daher meist M < 1 angestrebt; transsonische Auslegungen erfordern spezielle Profile. Die kritische Mach-Zahl (lokal erstmals M=1, z. B. 0,7–0,8 bei Verkehrsflugzeugflügeln) hängt von Profilform, Dicke und Pfeilung ab."},
+{id:"w11",cat:"Windkraft & Propeller",type:"tf",
+ q:"Das Erreichen der Mach-Zahl kann es auch in Pumpen (Flüssigkeitsförderung) geben – Wasser hat schließlich auch eine Schallgeschwindigkeit.",
+ a:false,
+ expl:"Praktisch nein: Die Schallgeschwindigkeit in Wasser liegt bei ca. 1480 m/s – solche Strömungsgeschwindigkeiten werden in Pumpen nie erreicht. Der begrenzende Effekt bei Pumpen ist stattdessen die Kavitation, die schon weit vorher auftritt. In Verdichtern (Gase, a ≈ 340 m/s in Luft) ist die Mach-Zahl dagegen sehr relevant."},
+{id:"w12",cat:"Windkraft & Propeller",type:"mc",
+ q:"Wird die Mach-Zahl für eine komplette Maschine betrachtet – oder gilt sie auch für einzelne Teile einer Strömungsmaschine?",
+ opts:["Sie gilt lokal: Einzelne Bereiche (z. B. Blattspitzen, engste Querschnitte) können Überschall erreichen, während die Maschine insgesamt im Unterschall arbeitet (kritische Mach-Zahl)",
+ "Nur für die gesamte Maschine als ein Wert",
+ "Nur für den Auspuff",
+ "Die Mach-Zahl existiert nur bei Raketen"],a:0,
+ expl:"Die Mach-Zahl ist eine lokale Größe. Die kritische Mach-Zahl beschreibt genau das: den Zustand, bei dem an einem Profil örtlich erstmals Schallgeschwindigkeit erreicht wird, obwohl die Anströmung insgesamt subsonisch ist. In Verdichtern ist der engste Querschnitt kritisch, bei Propellern und Rotoren die Blattspitze (u = ω·r maximal). Verdichterkennfelder werden unter Berücksichtigung der Mach-Zahlen erstellt."},
+/*B3*/
+/* ---------- GASTURBINEN / GUD / DAMPF ---------- */
+{id:"g1",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Welche Temperatur und welcher Druck sind maximal (ca.) in einer Gasturbine zu finden (normale Brennstoffe)?",
+ opts:["Turbineneintrittstemperatur ca. 1200–1500 °C, Druckverhältnis ca. 15–30 (also bis ~30 bar)",
+ "ca. 300 °C und 2 bar",
+ "ca. 5000 °C und 500 bar",
+ "ca. 100 °C bei Umgebungsdruck"],a:0,
+ expl:"Die Turbinenschaufeln der ersten Stufe sind Temperaturen von 1200–1500 °C ausgesetzt – nur möglich durch Superlegierungen/Keramik, Schutzschichten und aktive Kühlung (innenliegende Kühlkanäle). Das Verdichterdruckverhältnis moderner stationärer Gasturbinen liegt bei etwa 15–30. Mehr Treibstoff erhöht die Turbineneintrittstemperatur und damit die Leistung."},
+{id:"g2",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Wenn mit Erdgas geheizt wird – wird der obere oder der untere Heizwert in Ansatz gebracht?",
+ opts:["Der untere Heizwert Hu (Hi) – das Wasser im Abgas bleibt dampfförmig, die Kondensationswärme wird nicht genutzt",
+ "Der obere Heizwert Ho (Brennwert)",
+ "Der Mittelwert aus beiden",
+ "Keiner von beiden"],a:0,
+ expl:"Bei Verbrennungsprozessen in Motoren und Gasturbinen verlässt der Wasserdampf das Abgas unkondensiert – die Verdampfungsenthalpie des Wassers ist nicht nutzbar. Daher rechnet man mit dem unteren Heizwert Hu. Der obere Heizwert (Brennwert Ho) schließt die Kondensationswärme ein und ist nur bei Brennwerttechnik (kondensierende Abgase) relevant."},
+{id:"g3",cat:"Gas- & Dampfkraftwerke",type:"multi",
+ q:"Nennen Sie mindestens 3 Einsatzfelder für Gasturbinen. (mehrere richtig)",
+ opts:["Kraftwerke (Spitzen-/Mittellast, GuD)",
+ "Flugtriebwerke",
+ "Schiffsantriebe und Pipeline-Verdichterstationen / Notstromaggregate",
+ "Fahrrad-Hilfsantriebe",
+ "Uhrwerke"],a:[0,1,2],
+ expl:"Gasturbinen sind vielseitig: stationäre Stromerzeugung (besonders schnell startfähig → Spitzenlast; im GuD-Verbund hocheffizient), Luftfahrt (Strahltriebwerke, Turboprop), Schiffsantriebe, mechanischer Antrieb von Pipeline-Verdichtern und Pumpen sowie Notstrom-/Inselanlagen. Brennstoffe: Erdgas (Standard), Flüssiggase, Kerosin/Heizöl/Diesel, Biogas, Synthesegas, perspektivisch Wasserstoff."},
+{id:"g4",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Welche 4 Stufen kennzeichnen die Arbeitsweise einer Gasturbine (ähnlich dem Viertaktprinzip)?",
+ opts:["Ansaugen → Verdichten → Verbrennen → Expandieren (in der Turbine) – plus Abführung der Restgase",
+ "Zünden → Kühlen → Schmieren → Auspuffen",
+ "Ansaugen → Zünden → Verdichten → Kondensieren",
+ "Verdampfen → Überhitzen → Entspannen → Kondensieren"],a:0,
+ expl:"Wie beim Viertakter, aber kontinuierlich und räumlich getrennt: 1) Luft ansaugen, 2) im Verdichter komprimieren, 3) in der Brennkammer Brennstoff zuführen und verbrennen (Gleichdruckverbrennung, Joule-/Brayton-Prozess), 4) heißes Gas in der Turbine entspannen – die Turbine treibt Verdichter und Generator/Welle; die Restgase verlassen die Maschine über den Diffusor/Abhitzekessel (stationär) oder die Schubdüse (Triebwerk)."},
+{id:"g5",cat:"Gas- & Dampfkraftwerke",type:"text",
+ q:"Was ist ein GuD?",
+ model:"Ein Gas-und-Dampf-Kombikraftwerk: Die heißen Abgase der Gasturbine erzeugen im Abhitzekessel Dampf für eine nachgeschaltete Dampfturbine. Gesamtwirkungsgrad ca. 60 %.",
+ accept:[["gas"],["dampf"],["abhitze","abgas","abwaerme","kombi","kessel","60"]],min:3,
+ svg:'<svg viewBox="0 0 620 230" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12"><rect x="20" y="80" width="110" height="60" rx="8" fill="none" stroke="#f06262" stroke-width="2.5"/><text x="75" y="106" fill="#f06262" text-anchor="middle">Gasturbine</text><text x="75" y="122" fill="#93a1bd" text-anchor="middle">~2/3 P</text><rect x="190" y="80" width="120" height="60" rx="8" fill="none" stroke="#f0b429" stroke-width="2.5"/><text x="250" y="106" fill="#f0b429" text-anchor="middle">Abhitzekessel</text><text x="250" y="122" fill="#93a1bd" text-anchor="middle">(3-Druck)</text><rect x="370" y="80" width="110" height="60" rx="8" fill="none" stroke="#4f8ef7" stroke-width="2.5"/><text x="425" y="106" fill="#4f8ef7" text-anchor="middle">Dampfturbine</text><text x="425" y="122" fill="#93a1bd" text-anchor="middle">~1/3 P</text><rect x="530" y="80" width="70" height="60" rx="8" fill="none" stroke="#34c98e" stroke-width="2.5"/><text x="565" y="113" fill="#34c98e" text-anchor="middle">G</text><line x1="130" y1="110" x2="188" y2="110" stroke="#f06262" stroke-width="3"/><text x="160" y="100" fill="#f06262" text-anchor="middle">Abgas</text><line x1="310" y1="110" x2="368" y2="110" stroke="#4f8ef7" stroke-width="3"/><text x="340" y="100" fill="#4f8ef7" text-anchor="middle">Dampf</text><line x1="480" y1="110" x2="528" y2="110" stroke="#93a1bd" stroke-width="3"/><line x1="250" y1="80" x2="250" y2="40" stroke="#93a1bd" stroke-width="2"/><text x="258" y="45" fill="#93a1bd">Kamin (abgekühlt)</text><line x1="425" y1="140" x2="425" y2="180" stroke="#93a1bd" stroke-width="2"/><text x="435" y="180" fill="#93a1bd">Kondensator + Kühlung</text><text x="20" y="40" fill="#e8edf7">Brennstoff + Luft →</text></svg>',
+ expl:"GuD = Gas- und Dampfkraftwerk (Kombikraftwerk). Die Gasturbine liefert ca. 2/3 der Leistung; ihre heißen Abgase (~600 °C) erzeugen im Abhitzekessel Dampf, der eine Dampfturbine (ca. 1/3 der Leistung) antreibt. Durch die Nutzung der Abwärme erreicht das GuD Gesamtwirkungsgrade um 60 % – deutlich mehr als reine Gasturbinen- (~35–40 %) oder Dampfkraftwerke (~40–45 %)."},
+{id:"g6",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Welchen Teil der Energie/Leistung übernimmt im GuD der Dampfturbinenteil?",
+ opts:["Etwa ein Drittel der Gesamtleistung (die Gasturbine liefert ca. zwei Drittel)",
+ "Über 90 %",
+ "Exakt die Hälfte",
+ "Unter 5 %"],a:0,
+ expl:"Faustregel im GuD: Gasturbine ≈ 2/3, Dampfturbine ≈ 1/3 der elektrischen Leistung. Der Dampfteil nutzt ausschließlich die Abgaswärme der Gasturbine (ggf. plus Zusatzfeuerung im Abhitzekessel) – er braucht keinen eigenen Brennstoff, deshalb steigt der Gesamtwirkungsgrad so deutlich."},
+{id:"g7",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Wie berechnet sich der thermische Wirkungsgrad einer (idealen) Gasturbine?",
+ opts:["η_th = 1 − T_ab/T_zu bzw. über das Druckverhältnis: η_th = 1 − (1/π)^((κ−1)/κ) (Joule-/Brayton-Prozess)",
+ "η_th = P_ab · P_zu",
+ "η_th = m·g·h / t",
+ "η_th = U · I / R"],a:0,
+ expl:"Der ideale Gasturbinenprozess (Joule/Brayton) hat den Wirkungsgrad η = 1 − T₄/T₃ (Verhältnis von Abgas- zu Eintrittstemperatur) bzw. ausgedrückt über das Verdichterdruckverhältnis π: η = 1 − π^(−(κ−1)/κ). Höhere Turbineneintrittstemperatur und höheres Druckverhältnis steigern den Wirkungsgrad – daher der Werkstoff- und Kühlungsaufwand an den ersten Schaufelreihen."},
+{id:"g8",cat:"Gas- & Dampfkraftwerke",type:"multi",
+ q:"Welche Eigenschaften machen Wasserstoff als Brennstoff für eine Gasturbine ideal gegenüber anderen Brennstoffen? (mehrere richtig)",
+ opts:["Verbrennung ohne CO₂-Emission (Produkt ist Wasserdampf)",
+ "Sehr hoher massebezogener Heizwert (~120 MJ/kg, ca. 3× Erdgas)",
+ "Weite Zündgrenzen und hohe Flammgeschwindigkeit → stabile, vollständige Verbrennung",
+ "Sehr hohe volumetrische Energiedichte bei Umgebungsdruck",
+ "Er schmiert gleichzeitig die Lager"],a:[0,1,2],
+ expl:"Pro Wasserstoff: CO₂-freie Verbrennung (2H₂+O₂→2H₂O), höchster massebezogener Heizwert aller Brennstoffe, zündwillig mit weiten Zündgrenzen und hoher Flammgeschwindigkeit. Nachteile: extrem geringe volumetrische Energiedichte (Speicherung unter Hochdruck oder kryogen), Versprödungsgefahr, Rückschlag-/Flammenstabilitätsprobleme und hohe Flammentemperatur (NOx)."},
+{id:"g9",cat:"Gas- & Dampfkraftwerke",type:"multi",
+ q:"Welche Vorkehrungen (konstruktiv, Werkstoffe, Lagerung) müssen Sie treffen, wenn Sie Wasserstoff bei einer Gasturbine einsetzen? (mehrere richtig)",
+ opts:["Keine hochfesten martensitischen/gehärteten Stähle und keine H2-empfindlichen Titanlegierungen (Wasserstoffversprödung → Mikrorisse, Sprödbruch)",
+ "Austenitische CrNi-Edelstähle, Nickel-Superlegierungen oder Keramik verwenden",
+ "Brenner/Brennkammer anpassen (Flammenrückschlag, NOx) und absolut dichte Leitungen/Lagerung (Hochdruck- oder Kryotanks)",
+ "Normale Baustahl-Leitungen mit Gummidichtungen genügen",
+ "Wasserstoff einfach offen lagern, er verfliegt ja"],a:[0,1,2],
+ expl:"Wasserstoffatome diffundieren ins Metallgitter, besetzen Fehlstellen und führen zu Mikrorissen (Wasserstoffversprödung) – gefährdet sind hochfeste martensitische und gehärtete Stähle sowie bestimmte Titanlegierungen (Titanhydrid-Bildung). Geeignet: austenitische CrNi-Stähle, Superlegierungen mit hohem Nickelanteil, Keramik (keine Gitterstruktur für Versprödung). Dazu: angepasste Brennersysteme (höhere Flammgeschwindigkeit → Rückschlaggefahr, NOx-Kontrolle), dichte Leitungen, sichere Hochdruck-/Kryo-Lagerung."},
+{id:"g10",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Nennen Sie die typischen Eintrittsparameter (Temperatur und Druck) einer üblichen großen Dampfturbine.",
+ opts:["ca. 540–600 °C und ca. 150–300 bar (überhitzter Frischdampf)",
+ "ca. 100 °C und 1 bar",
+ "ca. 1500 °C und 30 bar",
+ "ca. 20 °C und 1000 bar"],a:0,
+ expl:"Moderne fossile Dampfkraftwerke fahren hochüberhitzten Frischdampf mit etwa 540–600 °C und 150–300 bar (überkritische Anlagen darüber). Zum Vergleich: Kernkraftwerke arbeiten mit Sattdampf bei ca. 280–300 °C und ~70 bar – Folge: mehr Dampfnässe, Tropfenerosionsgefahr, Wasserabscheider und robuste Beschaufelung nötig."},
+{id:"g11",cat:"Gas- & Dampfkraftwerke",type:"match",
+ q:"Ordnen Sie den Dampfturbinen-Grundtypen ihre Kennzeichen zu (Stufung/Prinzip):",
+ pairs:[["Laval","einstufig, Gleichdruck (Aktion), Lavaldüse"],["Curtis","2–4 Stufen, geschwindigkeitsgestuft (Aktion)"],["Zoelly","druckgestuft, mehrstufige Impulsturbine"],["Parsons","vielstufige Überdruck-/Reaktionsturbine (~50 % Reaktion)"]],
+ expl:"Laval (1883): kleinste Dampfturbine, einstufiges Aktionsrad mit Lavaldüse, 1–5000 kW, η 40–80 %. Curtis: 2- bis 4-stufiges geschwindigkeitsgestuftes Aktionsrad (Laufschaufeln auf gemeinsamer Radscheibe), Kleinturbine. Zoelly: druckgestufte Impulsturbine für höchste Leistungen, sich verjüngende Düsen. Parsons (1884): Überdruckturbine mit Reaktionsprinzip, vielstufig, für höchste Leistungen (>100 MW) – setzte sich im Großanlagenbereich durch. Laval-/Curtisräder dienen oft als Regelstufe großer Turbinen."},
+{id:"g12",cat:"Gas- & Dampfkraftwerke",type:"tf",
+ q:"Eine Aufteilung in Hochdruck-, Mitteldruck- und Niederdruckmaschine lohnt sich bei einer Curtis-Maschine.",
+ a:false,
+ expl:"Falsch – es lohnt sich nicht. Die Curtis-Turbine ist eine geschwindigkeitsgestufte Kleinturbine (1–5000 kW), die ein großes Enthalpiegefälle in wenigen Stufen auf einer Radscheibe umsetzt (innerer Wirkungsgrad nur ~0,60–0,70). Eine HD/MD/ND-Aufteilung ist das Konzept großer, vielstufiger Maschinen (Parsons/Zoelly, Mehrgehäuseturbinen). Curtis-Räder dienen stattdessen oft als Regelstufe am Eintritt großer Turbinen."},
+{id:"g13",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Wie wird die Abdichtung der Dampfturbinenwelle gegenüber dem Umgebungsdruck konstruktiv ausgeführt?",
+ opts:["Berührungsfreie Labyrinthdichtungen, ergänzt durch Sperrdampf, der das Eindringen von Luft (bzw. Austreten von Dampf) verhindert",
+ "Einfache Gummi-O-Ringe",
+ "Filzringe mit Fettfüllung",
+ "Gar nicht – die Welle läuft offen"],a:0,
+ expl:"Die Rotordurchführungen werden mit Labyrinthdichtungen (berührungsfrei, viele Drosselspalte) gedichtet. Zusätzlich wird Sperrdampf gezielt zugeführt: Er wirkt als physikalische Barriere, verhindert an den Wellenenden das Einsaugen von Luft in die unter Vakuum stehenden ND-Bereiche (Kondensator!) und das Austreten von Dampf an den HD-Enden. Auch Lauf- und Leitschaufeln der Parsons-Maschine werden wegen der Druckdifferenzen gegen Spaltströmungen abgedichtet."},
+{id:"g14",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Begründen Sie: Warum erreicht ein GuD-Kraftwerk einen höheren Gesamtwirkungsgrad als ein reines Gasturbinen- oder reines Dampfkraftwerk?",
+ opts:["Es nutzt die heiße Abwärme der Gasturbine im Abhitzekessel für den Dampfprozess – die nutzbare Temperaturspanne reicht von ~1500 °C bis zur Kondensatortemperatur (~30–40 °C)",
+ "Weil es doppelt so viel Brennstoff verbrennt",
+ "Weil Dampfturbinen grundsätzlich verlustfrei arbeiten",
+ "Weil die Generatoren größer sind"],a:0,
+ expl:"Thermodynamisch zählt die Temperaturspanne (Carnot: η = 1 − T_min/T_max). Die Gasturbine arbeitet oben (1200–1500 °C), gibt aber heiße Abgase (~600 °C) ab – als Einzelanlage verschenkte Exergie. Der Dampfprozess nutzt genau diesen Bereich bis hinunter zur Kondensationstemperatur. Kombination: η_ges ≈ η_GT + (1−η_GT)·η_DT ≈ 60 % – statt ~35–40 % (GT) bzw. ~40–45 % (Dampf) allein."},
+{id:"g15",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Warum muss jedes thermische Kraftwerk einen Abwärmestrom an die Umgebung abführen und kann nicht die gesamte Wärme in Arbeit umwandeln?",
+ opts:["Wegen des 2. Hauptsatzes: Eine Wärmekraftmaschine braucht ein kaltes Reservoir; der Wirkungsgrad ist durch Carnot η = 1 − T_min/T_max begrenzt",
+ "Aus reinen Kostengründen – technisch wäre 100 % möglich",
+ "Wegen gesetzlicher Emissionsvorschriften",
+ "Weil die Generatoren die Energie nicht aufnehmen können"],a:0,
+ expl:"Der 2. Hauptsatz verbietet die vollständige Umwandlung von Wärme in Arbeit in einem Kreisprozess: Die mit der Wärme aufgenommene Entropie muss an ein kälteres Reservoir wieder abgegeben werden – dafür ist zwingend ein Abwärmestrom nötig. Die Obergrenze setzt der Carnot-Wirkungsgrad η_C = 1 − T_min/T_max. Deshalb verbessert eine niedrige Kondensationstemperatur (gutes Kühlsystem) den Wirkungsgrad direkt."},
+{id:"g16",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Was bedeutet „Drei-Druck-Prozess“ im Abhitzekessel eines GuD-Kraftwerks – und warum erhöhen mehrere Druckstufen den Wirkungsgrad?",
+ opts:["Dampferzeugung auf drei Druckniveaus (ND/MD/HD): Die Temperaturgleitlinie des Wassers/Dampfes passt sich so besser an die abfallende Abgastemperatur an – geringere Übertragungsverluste, niedrigere Kaminabgastemperatur, höherer Kesselwirkungsgrad",
+ "Drei hintereinandergeschaltete Kamine",
+ "Dreifache Brennstoffeinspritzung in den Kessel",
+ "Drei parallele Gasturbinen"],a:0,
+ expl:"Wasser verdampft bei konstanter Temperatur (je Druck eine Verdampfungstemperatur), das Abgas kühlt dagegen kontinuierlich ab. Mit nur einem Druckniveau klafft zwischen beiden Temperaturverläufen eine große Lücke (Exergieverlust, „Pinch-Point“). Drei Druckniveaus (nieder/mittel/hoch, oft mit Zwischenüberhitzung) schmiegen die Wasser-/Dampflinie an die Abgaslinie an: Die Abgastemperatur am Kesselaustritt sinkt deutlich, die Wärme wird besser ausgenutzt."},
+{id:"g17",cat:"Gas- & Dampfkraftwerke",type:"num",
+ q:"Moderne GuD-Kraftwerke erreichen ca. 60 % Gesamtwirkungsgrad.\nRechnen Sie nach: Gasturbinenwirkungsgrad η_GT = 38 %, Dampfprozess-Wirkungsgrad η_DT = 35 % (bezogen auf die Abwärme).\nGesamtwirkungsgrad in % nach η_ges = η_GT + (1 − η_GT)·η_DT.",
+ a:59.7,tol:0.03,unit:"%",
+ hint:"0,38 + 0,62 · 0,35 = ?",
+ expl:"η_ges = η_GT + (1 − η_GT)·η_DT = 0,38 + 0,62·0,35 = 0,38 + 0,217 = 0,597 ≈ 59,7 %. Die Dampfturbine verwertet den Abwärmeanteil (1 − η_GT) der Brennstoffenergie mit ihrem eigenen Wirkungsgrad. Typische Teilwirkungsgrade: Gasturbine ~35–40 %, Dampfteil ~30–35 % → zusammen ~60 %."},
+{id:"g18",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Was ist das Prinzip der Kraft-Wärme-Kopplung (KWK) im GuD – und wie verändert sich der Gesamtnutzungsgrad?",
+ opts:["Neben Strom wird nutzbare Wärme ausgekoppelt (Fern-/Prozesswärme): Der Gesamtnutzungsgrad (Strom + Wärme) steigt auf ca. 85–90 %, der reine Stromwirkungsgrad sinkt dabei etwas",
+ "Es wird ausschließlich Wärme erzeugt",
+ "Strom und Wärme werden getrennt in zwei Kraftwerken erzeugt",
+ "KWK senkt den Nutzungsgrad unter 30 %"],a:0,
+ expl:"Bei KWK wird ein Teil des Dampfes (Entnahme/Gegendruck) für Fernwärme oder Prozessdampf ausgekoppelt statt vollständig im Kondensator vernichtet. Die ausgekoppelte Wärme ist fast vollständig nutzbar: Der Brennstoffnutzungsgrad (Strom + Wärme) steigt von ~60 % auf ~85–90 %. Preis dafür: etwas geringere Stromausbeute, da der entnommene Dampf nicht mehr vollständig in der Turbine expandiert."},
+{id:"g19",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"In welchem Lastbereich werden GuD-Kraftwerke im Stromsystem vorrangig eingesetzt – und warum?",
+ opts:["Mittel- und Spitzenlast (zunehmend flexibel): Die Gasturbine startet schnell und ist gut regelbar; der Dampfteil folgt etwas träger – insgesamt deutlich flexibler als Kohle-Dampfkraftwerke",
+ "Ausschließlich starre Grundlast, da GuD tagelang zum Anfahren braucht",
+ "Gar nicht – GuD sind nur Forschungsanlagen",
+ "Nur als Notstromaggregate für Krankenhäuser"],a:0,
+ expl:"Die Gasturbine kann in Minuten anfahren und schnell Last ändern – ideal für Spitzenlast und Regelaufgaben. Der nachgeschaltete Dampfteil (Abhitzekessel, dicke Bauteile) reagiert träger und begrenzt die Dynamik des Gesamtblocks etwas; GuD bleiben aber wesentlich flexibler als Kohleblöcke. Mit hohen Wirkungsgraden (~60 %) eignen sie sich auch für Mittellast und – je nach Gaspreis – für längere Laufzeiten. Reine Gasturbinenkraftwerke (offener Prozess) sind noch schneller, aber ineffizienter → klassische Spitzenlast."},
+{id:"g20",cat:"Gas- & Dampfkraftwerke",type:"multi",
+ q:"Erläutern Sie die Aufgaben des Abhitzekessels in einem GuD-Kraftwerk. (mehrere richtig)",
+ opts:["Wärmerückgewinnung aus dem Gasturbinenabgas zur Dampferzeugung",
+ "Mehrdrucksysteme (niedrig/mittel/hoch) zur optimalen Anpassung an die Abgastemperaturkurve",
+ "Optionale Zusatzfeuerung zur Steigerung von Dampfmenge/-temperatur",
+ "Verdichtung der Frischluft für die Gasturbine",
+ "Kühlung des Generators mit Frischdampf"],a:[0,1,2],
+ expl:"Der Abhitzekessel ist das Bindeglied zwischen Gas- und Dampfturbine: a) Er gewinnt die Wärme des ~600 °C heißen Gasturbinenabgases zurück und erzeugt damit Dampf. b) Mehrdrucksysteme (Ein-/Mehr-Drum, bis Drei-Druck mit Zwischenüberhitzung) passen die Wasser-/Dampftemperaturlinie an die abfallende Abgaslinie an und maximieren so die Wärmeausnutzung. c) Eine Zusatzfeuerung kann (dank Restsauerstoff im Abgas) Dampfmenge und -parameter erhöhen – auf Kosten des Wirkungsgrads, aber zugunsten der Flexibilität."},
+{id:"g21",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Welche Rolle spielen Kondensator und Kühlsystem für den Wirkungsgrad des Dampfteils – und wie wirkt sich eine höhere Kondensationstemperatur aus?",
+ opts:["Je niedriger Kondensationstemperatur/-druck, desto größer das nutzbare Enthalpiegefälle. Eine höhere Kondensationstemperatur (z. B. Trockenkühlung im Sommer) verschlechtert den Wirkungsgrad",
+ "Der Kondensator hat keinen Einfluss auf den Wirkungsgrad",
+ "Eine höhere Kondensationstemperatur verbessert den Wirkungsgrad immer",
+ "Das Kühlsystem dient nur dem Arbeitsschutz"],a:0,
+ expl:"Der Kondensator setzt die untere Prozesstemperatur (Carnot: η = 1 − T_min/T_max). Frischwasserkühlung (Fluss/See) erreicht die tiefsten Kondensationstemperaturen → bester Wirkungsgrad; Nasskühlturm liegt etwas darüber, Trockenkühlung am höchsten (besonders bei Sommerhitze). Jede Erhöhung der Kondensationstemperatur hebt den Gegendruck der Turbine, verkleinert das Enthalpiegefälle und senkt den Gesamtwirkungsgrad spürbar."},
+{id:"g22",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Warum nutzen Kernkraftwerke typischerweise Sattdampfprozesse, moderne fossile Kraftwerke (u. a. GuD) aber hoch überhitzte Dampfprozesse – und was folgt daraus für die Turbinenauslegung?",
+ opts:["Die Reaktoraustrittstemperatur ist begrenzt (~300 °C) → Sattdampf mit hoher Dampfnässe: Tropfenerosionsgefahr, Wasserabscheider/Zwischenüberhitzer und robuste, langsam laufende Beschaufelung nötig. Fossile Kessel erreichen 540–600 °C → trockener überhitzter Dampf, höhere Wirkungsgrade",
+ "Kernkraftwerke wollen bewusst Wirkungsgrad verschenken",
+ "Sattdampf ist energiereicher als überhitzter Dampf",
+ "Es gibt keinen Unterschied in der Turbinenauslegung"],a:0,
+ expl:"Im Druckwasserreaktor begrenzen Brennstab- und Kühlmitteltemperaturen den Frischdampf auf Sattdampfniveau (~280–300 °C, ~70 bar). Bei der Expansion entsteht früh Nässe: Wassertröpfchen erodieren die Schaufeln (Achtung: das ist Tropfenerosion, keine Kavitation!). Folgen: Wasserabscheider und Zwischenüberhitzer zwischen HD- und ND-Teil, erosionsgeschützte, robuste Schaufeln, oft halbe Drehzahl (1500 min⁻¹) wegen riesiger ND-Endstufen. Fossile/GuD-Anlagen mit 540–600 °C Überhitzung expandieren weitgehend im trockenen Gebiet – höhere Wirkungsgrade, kompaktere Turbinen."},
+{id:"g23",cat:"Gas- & Dampfkraftwerke",type:"multi",
+ q:"Ein GuD-Kraftwerk soll auf Wasserstoff-Betrieb umgerüstet werden. Nennen Sie wesentliche technische Herausforderungen. (mehrere richtig)",
+ opts:["Brennkammer/Brenner: höhere Flammgeschwindigkeit und Rückschlaggefahr, höhere Flammentemperatur → NOx-Kontrolle",
+ "Werkstoffe: Wasserstoffversprödung von Leitungen, Ventilen und heißen Bauteilen",
+ "Geändertes Abgasverhalten (mehr Wasserdampf, andere Massenströme/Temperaturen) → Auslegung des Abhitzekessels anpassen",
+ "Der Generator muss durch eine Brennstoffzelle ersetzt werden",
+ "Wasserstoff erfordert zwingend Kolbenmotoren statt Turbinen"],a:[0,1,2],
+ expl:"Drei Kernthemen der H2-Umrüstung: 1) Verbrennungssystem – H2 brennt schneller und heißer als Erdgas (Flammenrückschlag in Vormischbrennern, NOx-Anstieg) → neue Brennergeneration nötig. 2) Werkstoffe/Dichtheit – Versprödungsgefahr und die hohe Diffusivität des kleinen H2-Moleküls betreffen Brennstoffsystem und heiße Teile. 3) Abhitzekessel – das Abgas enthält deutlich mehr Wasserdampf, Wärmekapazität und Taupunkt ändern sich → Wärmeübertragung und Korrosionsschutz neu bewerten."},
+{id:"g24",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"In einem GuD wird Abgasrezirkulation (EGR) zur NOx-Reduktion eingesetzt. Welche Auswirkungen hat das?",
+ opts:["Die Verbrennungstemperatur sinkt (Inertgasanteil) → weniger thermisches NOx; der Wirkungsgrad sinkt leicht; der Abhitzekessel erhält veränderte Abgasmassenströme und -zusammensetzung",
+ "Die Verbrennungstemperatur steigt stark an",
+ "EGR hat keinerlei Auswirkungen",
+ "EGR verdoppelt die Leistung"],a:0,
+ expl:"Bei EGR wird ein Teil des (gekühlten) Abgases der Verbrennungsluft zugemischt. Das Inertgas senkt die Spitzen-/Flammentemperatur → thermische NOx-Bildung sinkt deutlich (gleiches Prinzip wie AGR beim Verbrennungsmotor). Nebenwirkungen: etwas geringerer Wirkungsgrad (niedrigere Prozesstemperatur, Verdichtung des Rezirkulats), geringerer O₂-Gehalt (Flammenstabilität beachten) und veränderte Massenströme/CO₂-Konzentration im Abhitzekessel – letzteres kann CO₂-Abscheidung sogar erleichtern."},
+{id:"g25",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Vergleichen Sie das dynamische Verhalten: GuD vs. großes Kohle-Dampfkraftwerk vs. reines Gasturbinenkraftwerk.",
+ opts:["Gasturbine (offen): Start in Minuten, schnellste Lastgradienten. GuD: Gasturbine schnell, Dampfteil träger – insgesamt Start in <1 h (warm), gute Flexibilität. Kohleblock: Anfahren dauert viele Stunden, langsame Lastgradienten",
+ "Kohle ist am schnellsten, GT am langsamsten",
+ "Alle drei sind identisch schnell",
+ "GuD kann grundsätzlich nie die Last ändern"],a:0,
+ expl:"Reihenfolge der Flexibilität: 1) Offene Gasturbine – startet in wenigen Minuten, ideal für Spitzenlast/Regelenergie, aber η nur ~35–40 %. 2) GuD – die GT fährt schnell hoch, der Dampfteil (Abhitzekessel, dickwandige Bauteile, Temperaturgradienten-Limits) folgt verzögert; Warmstarts unter einer Stunde sind möglich. 3) Kohle-Dampfkraftwerk – Kohlemühlen, riesige Kessel und dicke Wandstärken erzwingen stundenlanges Anfahren und begrenzte Lastgradienten. Deshalb gelten GuD als flexible Brückentechnologie der Energiewende (geringere CO₂-Emissionen als Kohle, H2-ready)."},
+{id:"g26",cat:"Gas- & Dampfkraftwerke",type:"mc",
+ q:"Warum gelten GuD-Kraftwerke im Kontext der Energiewende als Brückentechnologie?",
+ opts:["Geringere CO₂-Emissionen als Kohle (Erdgas + hoher Wirkungsgrad ~60 %), hohe Flexibilität als Backup für fluktuierende Erneuerbare, und H2-Readiness als Perspektive zur Dekarbonisierung",
+ "Weil sie Brücken mit Strom versorgen",
+ "Weil sie nur noch 5 Jahre laufen dürfen",
+ "Weil sie ausschließlich mit Kohle betrieben werden"],a:0,
+ expl:"Drei Argumente: 1) CO₂ – Erdgas emittiert je kWh deutlich weniger CO₂ als Kohle, und der hohe GuD-Wirkungsgrad (~60 %) senkt die spezifischen Emissionen weiter. 2) Flexibilität – schnelle Starts und Lastwechsel machen GuD zum idealen Partner fluktuierender Wind- und Solareinspeisung. 3) H2-Readiness – moderne Anlagen sind auf spätere Umstellung auf (grünen) Wasserstoff vorbereitet, womit der CO₂-Ausstoß perspektivisch entfällt."},
+/*B4*/
+/* ---------- ELEKTROMOTOREN / E-MOBILITÄT / SPEICHER ---------- */
+{id:"m1",cat:"E-Motoren & Speicher",type:"num",
+ q:"Mit welcher Drehzahl (in min⁻¹) dreht das Drehfeld einer zweipoligen Drehstrommaschine (Polpaarzahl p = 1) am 50-Hz-Netz?\nFormel: n_s = f · 60 / p",
+ a:3000,tol:0.01,unit:"min⁻¹",
+ hint:"n = 50 · 60 / 1",
+ expl:"Die synchrone Drehzahl beträgt n_s = f·60/p = 50·60/1 = 3000 min⁻¹. Mit p = 2 wären es 1500 min⁻¹ usw. Deshalb laufen 50-Hz-Synchrongeneratoren in Dampfkraftwerken mit 3000 min⁻¹ (2-polig) – langsam laufende Wasserkraftgeneratoren brauchen dagegen viele Pole (z. B. n = 75 min⁻¹ bei großen Fluss-Francis-Maschinen)."},
+{id:"m2",cat:"E-Motoren & Speicher",type:"text",
+ q:"Was beschreibt der Schlupf bei der Drehstrom-Asynchronmaschine?",
+ model:"Die relative Drehzahldifferenz zwischen Drehfeld und Läufer: s = (n_s − n)/n_s. Nur wenn der Läufer langsamer dreht als das Feld, wird Spannung induziert und Drehmoment erzeugt.",
+ accept:[["drehzahldifferenz","differenz","unterschied","langsamer","relativ","zurueck"],["drehfeld","staender","synchron","laeufer","rotor"]],min:2,
+ expl:"Der Asynchronmotor erzeugt sein Drehmoment durch Induktion: Das Ständerdrehfeld induziert im Läufer (meist Käfigläufer) Ströme – das funktioniert nur bei einer Relativbewegung. Der Läufer bleibt deshalb immer etwas hinter der synchronen Drehzahl zurück: Schlupf s = (n_s − n)/n_s, im Nennbetrieb typisch wenige Prozent. Bei s = 0 (Synchronlauf) gäbe es kein Moment."},
+{id:"m3",cat:"E-Motoren & Speicher",type:"mc",
+ q:"Welcher Motortyp ist in der industriellen Antriebstechnik am weitesten verbreitet – und warum?",
+ opts:["Der Drehstrom-Asynchronmotor mit Käfigläufer: robust, wartungsarm (keine Bürsten/Schleifringe), günstig und direkt am Drehstromnetz betreibbar",
+ "Der Gleichstrommotor mit Bürsten, weil er keine Wartung braucht",
+ "Der Schrittmotor, wegen seiner hohen Leistung im MW-Bereich",
+ "Der Repulsionsmotor"],a:0,
+ expl:"Der Käfigläufer-Asynchronmotor ist der „Arbeitsmotor“ der Industrie: einfachster Aufbau (keine Bürsten, keine Erregerwicklung im Läufer), dadurch robust, langlebig und billig. Direkt am Netz anlaufend; mit Frequenzumrichter heute auch drehzahlvariabel. Gleichstrommaschinen (Bürstenverschleiß) wurden weitgehend verdrängt; Synchronmaschinen dominieren als Generatoren und in der E-Mobilität (permanenterregt, hohe Leistungsdichte)."},
+{id:"m4",cat:"E-Motoren & Speicher",type:"mc",
+ q:"Warum eignet sich der Elektromotor so gut für den Fahrzeugantrieb (E-Mobilität)? Stichwort: Kennlinie.",
+ opts:["Er liefert sein maximales Drehmoment bereits ab Drehzahl 0 und über einen weiten Drehzahlbereich – ein Anfahrgetriebe/Kupplung ist meist unnötig",
+ "Er hat nur bei maximaler Drehzahl Drehmoment",
+ "Er braucht zwingend ein 8-Gang-Getriebe",
+ "Seine Kennlinie ist identisch mit der eines Dieselmotors"],a:0,
+ svg:'<svg viewBox="0 0 540 220" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12"><line x1="50" y1="20" x2="50" y2="180" stroke="#93a1bd"/><line x1="50" y1="180" x2="510" y2="180" stroke="#93a1bd"/><text x="22" y="30" fill="#93a1bd">M</text><text x="500" y="200" fill="#93a1bd">n</text><path d="M50,60 L230,60 C300,60 380,120 500,160" fill="none" stroke="#34c98e" stroke-width="3"/><text x="90" y="50" fill="#34c98e">E-Motor: volles M ab n=0</text><path d="M80,175 C150,165 200,120 260,105 C320,92 380,100 440,130" fill="none" stroke="#f06262" stroke-width="3" stroke-dasharray="6,4"/><text x="300" y="75" fill="#f06262">Verbrenner: M erst im mittleren Drehzahlband</text></svg>',
+ expl:"Die Drehmoment-Kennlinie des E-Motors: volles Moment ab Stillstand (konstant bis zur Eckdrehzahl, danach Feldschwächbereich mit konstanter Leistung). Der Verbrenner liefert sein Maximalmoment erst im mittleren Drehzahlband und braucht deshalb Kupplung und Schaltgetriebe. Weitere E-Antriebs-Vorteile: hoher Wirkungsgrad (>90 %), Rekuperationsfähigkeit, leise, lokal emissionsfrei."},
+{id:"m5",cat:"E-Motoren & Speicher",type:"mc",
+ q:"Was versteht man bei Elektrofahrzeugen unter Rekuperation?",
+ opts:["Beim Bremsen arbeitet der Motor als Generator: Bewegungsenergie wird in elektrische Energie gewandelt und in die Batterie zurückgespeist",
+ "Das Nachfüllen von Kühlflüssigkeit",
+ "Den Austausch der Batterie an der Tankstelle",
+ "Eine spezielle Reifenmischung"],a:0,
+ expl:"Elektrische Maschinen sind umkehrbar: Im Schubbetrieb/Bremsen wirkt der Fahrmotor als Generator, wandelt kinetische Energie in Strom und lädt die Batterie (Nutzbremsung). Das erhöht die Reichweite – besonders im Stadtverkehr – und schont die mechanische Bremse. Das Prinzip Motor↔Generator gilt allgemein: auch Pumpturbinen oder Schwungradspeicher nutzen die Umkehrbarkeit."},
+{id:"m6",cat:"E-Motoren & Speicher",type:"mc",
+ q:"Wozu dient ein Transformator – und warum funktioniert er nur mit Wechselstrom?",
+ opts:["Er überträgt elektrische Energie zwischen Spannungsebenen über magnetische Induktion – die braucht einen sich zeitlich ändernden Fluss, den nur Wechselstrom liefert",
+ "Er wandelt Gleichstrom verlustfrei in höhere Gleichspannungen",
+ "Er speichert Energie chemisch",
+ "Er erzeugt Strom aus Wärme"],a:0,
+ expl:"Der Transformator nutzt das Induktionsgesetz: Eine Wechselspannung an der Primärwicklung erzeugt einen wechselnden magnetischen Fluss im Eisenkern, der in der Sekundärwicklung eine Spannung proportional zum Windungszahlverhältnis induziert (U1/U2 ≈ N1/N2). Gleichstrom erzeugt einen konstanten Fluss → keine Induktion. Transformatoren ermöglichen die verlustarme Hochspannungsübertragung – ein Hauptgrund für unser Wechselstromnetz."},
+{id:"m7",cat:"E-Motoren & Speicher",type:"multi",
+ q:"Warum brauchen wir Energiespeicherung im Stromsystem? (mehrere richtig)",
+ opts:["Ausgleich der fluktuierenden Einspeisung von Wind und PV (z. B. bei negativen Strompreisen einspeichern)",
+ "Peak Shaving – Lastspitzen kappen",
+ "Eigenverbrauchsoptimierung und Versorgungssicherheit",
+ "Weil Strom im Netz von selbst gespeichert wird",
+ "Um den Netzausbau vollständig überflüssig zu machen"],a:[0,1,2],
+ expl:"Das Stromnetz selbst speichert nichts – Erzeugung und Verbrauch müssen jederzeit übereinstimmen. Speicher (Pumpspeicherwerke, Batterien, perspektivisch Wasserstoff) gleichen die fluktuierende EE-Einspeisung aus, kappen Lastspitzen (Peak Shaving), optimieren Eigenverbrauch und sichern die Versorgung. Wirtschaftlicher Anreiz: bei niedrigen/negativen Börsenpreisen laden, bei hohen Preisen entladen."},
+{id:"m8",cat:"E-Motoren & Speicher",type:"mc",
+ q:"Leistungsbestimmung am Antrieb: Wie hängen Leistung, Drehmoment und Drehzahl zusammen?",
+ opts:["P = M · ω = M · 2π·n  (praktisch: M [Nm] = 9550 · P [kW] / n [min⁻¹])",
+ "P = M / n²",
+ "P = M + n",
+ "P = M − ω"],a:0,
+ expl:"Die Grundgleichung jeder rotierenden Maschine: P = M·ω mit ω = 2π·n. In Praxiseinheiten: M = 9550·P/n (P in kW, n in min⁻¹, M in Nm). Beispiel Dampfturbine: 39.600 kW bei 3000 min⁻¹ → M ≈ 126.000 Nm. Beispiel Auto: 136 kW bei 3500 min⁻¹ → M ≈ 371 Nm. Diese Formel verbindet Kennlinien von Antrieben und Generatoren."},
+{id:"m9",cat:"E-Motoren & Speicher",type:"num",
+ q:"Rechenaufgabe Drehmoment:\nEin Motor leistet P = 136 kW bei n = 3500 min⁻¹.\nWelches Drehmoment in Nm entwickelt er? (M = 9550 · P / n)",
+ a:371,tol:0.03,unit:"Nm",
+ hint:"M = 9550 · 136 / 3500",
+ expl:"M = 9550·P/n = 9550·136/3500 ≈ 371 Nm. Die Zahl 9550 ergibt sich aus der Einheitenumrechnung: M = P/ω = P·60/(2π·n) → 60/(2π) ·1000 ≈ 9550 (für P in kW). Mit einem Getriebe 4:1 vervierfacht sich das Radmoment bei einem Viertel der Drehzahl – die Leistung bleibt (abzüglich Verluste) gleich."},
+{id:"m10",cat:"E-Motoren & Speicher",type:"tf",
+ q:"Ein Pumpspeicherwerk speichert elektrische Energie, indem es Wasser bei Stromüberschuss in ein hochgelegenes Becken pumpt und bei Bedarf über Turbinen wieder abarbeitet.",
+ a:true,
+ expl:"Richtig. Pumpspeicherwerke (z. B. Goldisthal mit 4 Francis-Pumpturbinen und 1.060 MW) sind die klassische Großspeichertechnik: Bei billigem Strom (Überschuss) pumpen sie Wasser ins Oberbecken (E_pot = m·g·h), bei Bedarf erzeugen sie binnen Minuten Spitzenstrom. Gesamtwirkungsgrad ca. 75–80 %. Ihre geringe Jahresauslastung (~9–14 %) erklärt sich aus der Rolle als Spitzenlast-/Regelkraftwerk."},
+/*B5*/
+];
+/* ============================ SPEICHER ============================ */
+const KEY="kua_trainer_v1";
+let store;
+try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){store={}}
+store.q=store.q||{}; store.tests=store.tests||[]; store.hidden=store.hidden||[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function track(id,ok){const s=store.q[id]||{s:0,c:0};s.s++;if(ok)s.c++;store.q[id]=s;save();}
+
+/* ============================ HILFEN ============================ */
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function norm(s){return s.toLowerCase()
+  .replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
+  .replace(/[^a-z0-9]+/g," ").trim()}
+const CATS=()=>[...new Set(QUESTIONS.map(q=>q.cat))];
+const activeQuestions=()=>QUESTIONS.filter(q=>!store.hidden.includes(q.id));
+function deleteQ(id){
+  const q=QUESTIONS.find(x=>x.id===id);
+  if(!confirm("Diese Frage aus dem Training entfernen?\n\n„"+q.q.split("\n")[0].slice(0,90)+"…“\n\n(Sie kann in der Statistik jederzeit wiederhergestellt werden.)"))return;
+  store.hidden.push(id);save();
+  learnOrder=learnOrder.filter(x=>x!==id);
+  if(learnIdx>=learnOrder.length)learnIdx=0;
+  answered=false;renderLearn();
+}
+function restoreQ(id){store.hidden=store.hidden.filter(x=>x!==id);save();renderStats();}
+function restoreAll(){store.hidden=[];save();renderStats();}
+const TYPENAME={mc:"Multiple Choice",multi:"Mehrfachauswahl",tf:"Wahr / Falsch",text:"Freitext",num:"Rechenaufgabe",match:"Zuordnung"};
+
+/* ============================ ZUSTAND ============================ */
+let view="learn", filter="alle", learnOrder=[], learnIdx=0, answered=false;
+let test=null; // {qs:[], idx, correct, done}
+
+function go(v){view=v;answered=false;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("act"));
+  $("#nav-"+v).classList.add("act");
+  if(v==="learn")initLearn();
+  if(v==="test")renderTestStart();
+  if(v==="stats")renderStats();
+}
+
+/* ============================ LERNMODUS ============================ */
+function initLearn(keepIdx){
+  const pool=activeQuestions().filter(q=>filter==="alle"||q.cat===filter);
+  learnOrder=shuffle(pool.map(q=>q.id));
+  learnIdx=0;answered=false;renderLearn();
+}
+function setFilter(f){filter=f;initLearn();}
+function renderLearn(){
+  const chips=["alle",...CATS()].map(c=>
+    `<span class="chip ${filter===c?"act":""}" onclick="setFilter('${c}')">${c==="alle"?"Alle Themen":c} ${c==="alle"?`(${activeQuestions().length})`:`(${activeQuestions().filter(q=>q.cat===c).length})`}</span>`).join("");
+  const q=QUESTIONS.find(x=>x.id===learnOrder[learnIdx]);
+  if(!q){app.innerHTML=`<div class="chips">${chips}</div><div class="card center">Keine Fragen in dieser Kategorie.</div>`;return}
+  const st=store.q[q.id];
+  app.innerHTML=`<div class="chips">${chips}</div>
+  <div class="card" id="qcard">
+    <div class="qmeta"><span class="tag">${q.cat}</span><span class="tag t2">${TYPENAME[q.type]}</span>
+      <span class="muted" style="margin-left:auto">Frage ${learnIdx+1} / ${learnOrder.length}${st?` · bisher ${st.c}/${st.s} richtig`:""}</span></div>
+    ${questionHTML(q)}
+    <div id="fb"></div>
+    <div class="btnrow">
+      <button class="btn" id="checkbtn" onclick="checkAnswer('${q.id}','learn')">Antwort prüfen</button>
+      <button class="btn sec" onclick="nextLearn()">Überspringen →</button>
+      <button class="btn sec" style="margin-left:auto;color:var(--bad)" title="Frage aus dem Training entfernen" onclick="deleteQ('${q.id}')">🗑 Frage löschen</button>
+    </div>
+  </div>`;
+  focusFirst();
+}
+function nextLearn(){
+  learnIdx++;
+  if(learnIdx>=learnOrder.length){learnOrder=shuffle(learnOrder);learnIdx=0;}
+  answered=false;renderLearn();
+}
+
+/* ============================ TESTMODUS ============================ */
+function renderTestStart(){
+  app.innerHTML=`<div class="card center">
+    <h2 style="margin-bottom:10px">📝 Test starten</h2>
+    <p class="muted" style="max-width:520px;margin:0 auto 6px">10 zufällige Fragen aus allen Themen und Fragetypen. Dein Ergebnis wird in der Statistik gespeichert, damit du deinen Lernerfolg verfolgen kannst.</p>
+    ${store.tests.length?`<p class="muted">Bisherige Tests: ${store.tests.length} · Letztes Ergebnis: ${store.tests[store.tests.length-1].score}/10</p>`:""}
+    <button class="btn" onclick="startTest()">Test starten</button>
+  </div>`;
+}
+function startTest(){
+  const pool=activeQuestions();
+  if(pool.length<10){alert("Zu wenige aktive Fragen für einen Test (mind. 10 nötig). Stelle gelöschte Fragen in der Statistik wieder her.");return;}
+  test={qs:shuffle(pool).slice(0,10),idx:0,correct:0,results:[]};
+  answered=false;renderTestQ();
+}
+function renderTestQ(){
+  const q=test.qs[test.idx];
+  app.innerHTML=`
+  <div class="muted">Frage ${test.idx+1} von 10 · ${test.correct} richtig</div>
+  <div class="prog"><i style="width:${test.idx/10*100}%"></i></div>
+  <div class="card" id="qcard">
+    <div class="qmeta"><span class="tag">${q.cat}</span><span class="tag t2">${TYPENAME[q.type]}</span></div>
+    ${questionHTML(q)}
+    <div id="fb"></div>
+    <div class="btnrow"><button class="btn" id="checkbtn" onclick="checkAnswer('${q.id}','test')">Antwort prüfen</button></div>
+  </div>`;
+  focusFirst();
+}
+function nextTest(){
+  test.idx++;answered=false;
+  if(test.idx>=10)return finishTest();
+  renderTestQ();
+}
+function finishTest(){
+  store.tests.push({d:Date.now(),score:test.correct,total:10});save();
+  const s=test.correct;
+  const msg=s>=9?"Hervorragend! 🏆":s>=7?"Stark – fast geschafft! 💪":s>=5?"Solide Basis, weiter üben! 📚":"Dranbleiben – Wiederholung lohnt sich! 🔁";
+  app.innerHTML=`<div class="card center">
+    <h2>Test abgeschlossen</h2>
+    <div class="scorebig" style="color:${s>=7?"var(--ok)":s>=5?"var(--warn)":"var(--bad)"}">${s} / 10</div>
+    <p style="margin-bottom:4px">${msg}</p>
+    <p class="muted">Falsch beantwortete Themen: ${[...new Set(test.results.filter(r=>!r.ok).map(r=>r.cat))].join(", ")||"keine 🎉"}</p>
+    <div class="btnrow" style="justify-content:center">
+      <button class="btn" onclick="startTest()">Neuer Test</button>
+      <button class="btn sec" onclick="go('stats')">Zur Statistik</button>
+    </div>
+  </div>`;
+}
+
+/* ============================ FRAGE-RENDERING ============================ */
+let curShuffles={};
+function questionHTML(q){
+  let h=`<div class="qtext">${q.q}</div>`;
+  if(q.svg)h+=`<div class="svgbox">${q.svg}</div>`;
+  curShuffles={};
+  if(q.type==="mc"||q.type==="multi"){
+    const idxs=shuffle(q.opts.map((_,i)=>i));curShuffles.opts=idxs;
+    const t=q.type==="mc"?"radio":"checkbox";
+    h+=idxs.map(i=>`<label class="opt" data-oi="${i}"><input type="${t}" name="opt" value="${i}"><span>${q.opts[i]}</span></label>`).join("");
+  }else if(q.type==="tf"){
+    h+=`<label class="opt" data-oi="1"><input type="radio" name="opt" value="1"><span>Wahr</span></label>
+        <label class="opt" data-oi="0"><input type="radio" name="opt" value="0"><span>Falsch</span></label>`;
+  }else if(q.type==="text"){
+    h+=`<input type="text" id="ti" placeholder="Antwort eintippen … (Stichworte genügen)" autocomplete="off">`;
+  }else if(q.type==="num"){
+    h+=`<div style="display:flex;gap:10px;align-items:center"><input type="number" step="any" id="ti" placeholder="Zahlenwert" style="max-width:240px">${q.unit?`<b>${q.unit}</b>`:""}</div>
+        ${q.hint?`<p class="muted" style="margin-top:8px">💡 ${q.hint}</p>`:""}`;
+  }else if(q.type==="match"){
+    const rights=shuffle(q.pairs.map(p=>p[1]));
+    h+=q.pairs.map((p,i)=>`<div class="matchrow"><div class="lhs">${p[0]}</div>
+      <select id="m${i}"><option value="">– bitte wählen –</option>${rights.map(r=>`<option>${r}</option>`).join("")}</select></div>`).join("");
+  }
+  return h;
+}
+function focusFirst(){const t=$("#ti");if(t){t.focus();t.addEventListener("keydown",e=>{if(e.key==="Enter")$("#checkbtn").click()})}}
+
+/* ============================ PRÜFEN ============================ */
+function checkAnswer(id,mode){
+  if(answered)return;
+  const q=QUESTIONS.find(x=>x.id===id);
+  let ok=false, detail="";
+  if(q.type==="mc"){
+    const sel=document.querySelector('input[name=opt]:checked');
+    if(!sel)return flash("Bitte eine Antwort auswählen.");
+    ok=+sel.value===q.a;
+    markOpts([q.a],[+sel.value]);
+  }else if(q.type==="multi"){
+    const sel=[...document.querySelectorAll('input[name=opt]:checked')].map(i=>+i.value);
+    if(!sel.length)return flash("Bitte mindestens eine Antwort auswählen.");
+    ok=sel.length===q.a.length&&q.a.every(x=>sel.includes(x));
+    markOpts(q.a,sel);
+  }else if(q.type==="tf"){
+    const sel=document.querySelector('input[name=opt]:checked');
+    if(!sel)return flash("Bitte Wahr oder Falsch wählen.");
+    ok=(+sel.value===1)===q.a;
+    markOpts([q.a?1:0],[+sel.value]);
+  }else if(q.type==="text"){
+    const v=norm($("#ti").value);
+    if(!v)return flash("Bitte eine Antwort eintippen.");
+    const hits=q.accept.filter(group=>group.some(k=>v.includes(norm(k)))).length;
+    ok=hits>=(q.min||q.accept.length);
+    detail=`<div class="model"><b>Musterlösung:</b> ${q.model}</div>`;
+  }else if(q.type==="num"){
+    const v=parseFloat($("#ti").value.replace(",","."));
+    if(isNaN(v))return flash("Bitte einen Zahlenwert eingeben.");
+    const tol=q.tol||0.03;
+    ok=Math.abs(v-q.a)<=Math.abs(q.a)*tol;
+    detail=`<div class="model"><b>Richtiges Ergebnis:</b> ${q.a}${q.unit?" "+q.unit:""} (±${Math.round(tol*100)}%)</div>`;
+  }else if(q.type==="match"){
+    let all=true,right=0;
+    q.pairs.forEach((p,i)=>{const s=$("#m"+i);if(!s.value)all=false;else if(s.value===p[1]){right++;s.style.borderColor="var(--ok)"}else{s.style.borderColor="var(--bad)"}});
+    if(!all)return flash("Bitte alle Zuordnungen treffen.");
+    ok=right===q.pairs.length;
+    detail=`<div class="model"><b>Richtige Zuordnung:</b><br>${q.pairs.map(p=>`${p[0]} → <b>${p[1]}</b>`).join("<br>")}</div>`;
+  }
+  answered=true;
+  track(id,ok);
+  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"bad"}">
+    <h4>${ok?"✅ Richtig!":"❌ Leider nicht richtig."}</h4>${detail}
+    <div class="ex">💡 <b>Erklärung:</b> ${q.expl}</div></div>`;
+  const btn=$("#checkbtn");
+  if(mode==="learn"){btn.textContent="Nächste Frage →";btn.onclick=nextLearn;}
+  else{test.correct+=ok?1:0;test.results.push({ok,cat:q.cat});btn.textContent=test.idx===9?"Ergebnis anzeigen →":"Weiter →";btn.onclick=nextTest;}
+  document.querySelectorAll("#qcard input,#qcard select").forEach(el=>el.disabled=true);
+  $("#fb").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function markOpts(correct,selected){
+  document.querySelectorAll(".opt").forEach(el=>{
+    const i=+el.dataset.oi;
+    if(correct.includes(i)&&selected.includes(i))el.classList.add("right");
+    else if(correct.includes(i))el.classList.add("missed");
+    else if(selected.includes(i))el.classList.add("wrong");
+  });
+}
+function flash(msg){const f=$("#fb");f.innerHTML=`<div class="fb bad">${msg}</div>`;setTimeout(()=>{if(!answered)f.innerHTML=""},1600)}
+
+/* ============================ STATISTIK ============================ */
+function renderStats(){
+  const ids=Object.keys(store.q);
+  const tot=ids.reduce((a,i)=>a+store.q[i].s,0);
+  const cor=ids.reduce((a,i)=>a+store.q[i].c,0);
+  const pct=tot?Math.round(cor/tot*100):0;
+  // pro Kategorie
+  const catRows=CATS().map(c=>{
+    const qs=QUESTIONS.filter(q=>q.cat===c);
+    let s=0,k=0,seen=0;
+    qs.forEach(q=>{const st=store.q[q.id];if(st){s+=st.s;k+=st.c;seen++}});
+    const p=s?Math.round(k/s*100):0;
+    const col=p>=75?"var(--ok)":p>=50?"var(--warn)":"var(--bad)";
+    return `<div class="bar"><div class="lbl">${c}</div><div class="tr"><i style="width:${s?p:0}%;background:${s?col:"transparent"}"></i></div><div class="pct">${s?p+"% ("+k+"/"+s+")":"–"}</div></div>`;
+  }).join("");
+  // Schwächste Fragen
+  const weak=QUESTIONS.map(q=>({q,st:store.q[q.id]})).filter(x=>x.st&&x.st.s>=2&&x.st.c/x.st.s<0.5)
+    .sort((a,b)=>a.st.c/a.st.s-b.st.c/b.st.s).slice(0,5);
+  const tests=store.tests.slice(-12);
+  const hist=tests.map(t=>`<div class="hb" style="height:${t.score*10}%;background:${t.score>=7?"var(--ok)":t.score>=5?"var(--warn)":"var(--bad)"}"><span>${t.score}</span></div>`).join("");
+  const avg=store.tests.length?(store.tests.reduce((a,t)=>a+t.score,0)/store.tests.length).toFixed(1):"–";
+  app.innerHTML=`
+  <div class="statgrid">
+    <div class="statbox"><b>${tot}</b><span class="muted">beantwortet</span></div>
+    <div class="statbox"><b style="color:${pct>=75?"var(--ok)":pct>=50?"var(--warn)":"var(--bad)"}">${pct}%</b><span class="muted">Trefferquote</span></div>
+    <div class="statbox"><b>${store.tests.length}</b><span class="muted">Tests absolviert</span></div>
+    <div class="statbox"><b>${avg}</b><span class="muted">Ø Testergebnis /10</span></div>
+  </div>
+  <div class="card"><h3 style="margin-bottom:14px">Lernerfolg nach Thema</h3>${catRows||'<p class="muted">Noch keine Daten.</p>'}</div>
+  <div class="card"><h3>Testverlauf (letzte ${tests.length})</h3>
+    ${tests.length?`<div class="hist">${hist}</div><p class="muted">Punkte je Test (von 10), ältester links.</p>`:'<p class="muted">Noch kein Test absolviert.</p>'}
+  </div>
+  ${weak.length?`<div class="card"><h3 style="margin-bottom:10px">🔁 Diese Fragen solltest du wiederholen</h3>
+    <table><tr><th>Frage</th><th>Thema</th><th>Quote</th></tr>
+    ${weak.map(w=>`<tr><td>${w.q.q.split("\n")[0].slice(0,80)}…</td><td>${w.q.cat}</td><td><span class="pill r">${w.st.c}/${w.st.s}</span></td></tr>`).join("")}</table></div>`:""}
+  ${store.hidden.length?`<div class="card"><h3 style="margin-bottom:10px">🗑 Gelöschte Fragen (${store.hidden.length})</h3>
+    <table><tr><th>Frage</th><th>Thema</th><th></th></tr>
+    ${store.hidden.map(id=>{const q=QUESTIONS.find(x=>x.id===id);return q?`<tr><td>${q.q.split("\n")[0].slice(0,80)}…</td><td>${q.cat}</td><td><button class="btn sec" style="margin:0;padding:6px 14px;font-size:13px" onclick="restoreQ('${id}')">↩ wiederherstellen</button></td></tr>`:""}).join("")}</table>
+    <button class="btn sec" style="margin-top:14px" onclick="restoreAll()">Alle wiederherstellen</button></div>`:""}
+  <div class="center"><button class="btn sec" onclick="if(confirm('Gesamten Lernfortschritt wirklich löschen?')){store={q:{},tests:[],hidden:store.hidden};save();renderStats()}">Fortschritt zurücksetzen</button></div>`;
+}
+
+/* ============================ START ============================ */
+initLearn();
+</script>
+</body>
+</html>
